@@ -32,6 +32,7 @@ export async function main() {
   const lidoAddress = state[Sk.appLido].proxy.address;
   const agentAddress = state[Sk.appAgent].proxy.address;
   const treasuryAddress = state[Sk.appAgent].proxy.address;
+  const nodeOperatorsRegistryAddress = state[Sk.appNodeOperatorsRegistry].proxy.address;
   const chainSpec = state[Sk.chainSpec];
   const depositSecurityModuleParams = state[Sk.depositSecurityModule].deployParameters;
   const hashConsensusForAccountingParams = state[Sk.hashConsensusForAccountingOracle].deployParameters;
@@ -239,7 +240,7 @@ export async function main() {
     "ValidatorsExitBusOracle",
     proxyContractsOwner,
     deployer,
-    [chainSpec.secondsPerSlot, chainSpec.genesisTime, locator.address],
+    [chainSpec.secondsPerSlot, chainSpec.genesisTime, locator.address, nodeOperatorsRegistryAddress],
   );
 
   const hashConsensusForVebo = await deployWithoutProxy(
