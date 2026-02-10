@@ -1,11 +1,12 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
+
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { ether, findEvents, findEventsWithInterfaces } from "lib";
-import { finalizeWQViaElVault, getProtocolContext, ProtocolContext, report } from "lib/protocol";
+import { finalizeWQViaElVault, getProtocolContext, ProtocolContext, report } from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -16,12 +17,14 @@ describe("Integration: Withdrawal happy path", () => {
   let snapshot: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     snapshot = await Snapshot.take();
 
     [, holder] = await ethers.getSigners();
-    await setBalance(holder.address, ether("1000000"));
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(holder.address, ether("1000000"));
 
     await finalizeWQViaElVault(ctx);
   });

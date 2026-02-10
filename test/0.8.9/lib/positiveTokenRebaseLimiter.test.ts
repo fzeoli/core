@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { PositiveTokenRebaseLimiter__Harness } from "typechain-types";
+import type { PositiveTokenRebaseLimiter__Harness } from "typechain-types";
 
 import { ether, MAX_UINT256 } from "lib";
 
@@ -12,6 +12,8 @@ describe("PositiveTokenRebaseLimiter.sol", () => {
   let limiter: PositiveTokenRebaseLimiter__Harness;
 
   before(async () => {
+    await connectEthers();
+
     limiter = await ethers.deployContract("PositiveTokenRebaseLimiter__Harness");
   });
 

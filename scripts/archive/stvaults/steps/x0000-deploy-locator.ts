@@ -2,9 +2,9 @@ import { assert } from "chai";
 import { ethers } from "hardhat";
 
 import { log } from "lib";
-import { loadContract, LoadedContract } from "lib/contract";
-import { deployImplementation } from "lib/deploy";
-import { readNetworkState, Sk } from "lib/state-file";
+import { loadContract, LoadedContract } from "../../../../../lib/contract.js";
+import { deployImplementation } from "../../../../../lib/deploy.js";
+import { readNetworkState, Sk } from "../../../../../lib/state-file.js";
 
 const VIEW_NAMES_AND_CTOR_ARGS = [
   "accountingOracle",

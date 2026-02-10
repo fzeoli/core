@@ -1,7 +1,6 @@
 import { ethers, ZeroAddress } from "ethers";
 
-import { BigIntMath, certainAddress, ether, impersonate, log } from "lib";
-import { TOTAL_BASIS_POINTS } from "lib/constants";
+import { BigIntMath, certainAddress, ether, impersonate, log, TOTAL_BASIS_POINTS } from "lib";
 
 import { ZERO_HASH } from "test/deploy";
 

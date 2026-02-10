@@ -1,12 +1,11 @@
 import { expect } from "chai";
 import { randomBytes } from "crypto";
 import { hexlify } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { getStorageAt } from "@nomicfoundation/hardhat-network-helpers";
 
-import { ERC1967Proxy__Harness, WithdrawalsManagerProxy__Mock } from "typechain-types";
+import type { ERC1967Proxy__Harness, WithdrawalsManagerProxy__Mock } from "typechain-types";
 
 import { certainAddress } from "lib";
 
@@ -22,6 +21,8 @@ describe("WithdrawalsManagerProxy.sol:erc1967proxy", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, sender] = await ethers.getSigners();
 
     impl = await ethers.deployContract("WithdrawalsManagerProxy__Mock", deployer);
@@ -51,7 +52,7 @@ describe("WithdrawalsManagerProxy.sol:erc1967proxy", () => {
         deployer,
       );
 
-      expect(await getStorageAt(await proxy.getAddress(), slot)).to.equal(value);
+      expect(await (await connectNetworkHelpers()).getStorageAt(await proxy.getAddress(), slot)).to.equal(value);
     });
 
     it("Set the implementation", async () => {

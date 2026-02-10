@@ -1,10 +1,10 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { beforeEach } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { PredepositGuarantee, StakingVault } from "typechain-types";
+import type { PredepositGuarantee, StakingVault } from "typechain-types";
 
 import { days, ether, impersonate, randomValidatorPubkey } from "lib";
 import {
@@ -14,7 +14,7 @@ import {
   ProtocolContext,
   setupLidoForVaults,
   testMethod,
-} from "lib/protocol";
+} from "../../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

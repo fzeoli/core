@@ -1,17 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Accounting__MockForAccountingOracle,
-  AccountingOracle,
-  AccountingOracle__Harness,
-  HashConsensus__Harness,
-  StakingRouter__MockForAccountingOracle,
-  WithdrawalQueue__MockForAccountingOracle,
-} from "typechain-types";
+import type { Accounting__MockForAccountingOracle, AccountingOracle, AccountingOracle__Harness, HashConsensus__Harness, StakingRouter__MockForAccountingOracle, WithdrawalQueue__MockForAccountingOracle } from "typechain-types";
 
 import { AO_CONSENSUS_VERSION, EPOCHS_PER_FRAME, GENESIS_TIME, SECONDS_PER_SLOT, SLOTS_PER_EPOCH } from "lib";
 
@@ -28,6 +21,8 @@ describe("AccountingOracle.sol:deploy", () => {
     let defaultOracle: AccountingOracle;
 
     before(async () => {
+      await connectEthers();
+
       [admin] = await ethers.getSigners();
       defaultOracle = (await deployAccountingOracleSetup(admin.address)).oracle;
     });

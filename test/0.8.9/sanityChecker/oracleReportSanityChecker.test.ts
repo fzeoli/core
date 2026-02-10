@@ -1,22 +1,12 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  Accounting__MockForSanityChecker,
-  AccountingOracle__MockForSanityChecker,
-  Burner__MockForSanityChecker,
-  LidoLocator__MockForSanityChecker,
-  OracleReportSanityChecker,
-  StakingRouter__MockForSanityChecker,
-  WithdrawalQueue__MockForSanityChecker,
-} from "typechain-types";
+import type { Accounting__MockForSanityChecker, AccountingOracle__MockForSanityChecker, Burner__MockForSanityChecker, LidoLocator__MockForSanityChecker, OracleReportSanityChecker, StakingRouter__MockForSanityChecker, WithdrawalQueue__MockForSanityChecker } from "typechain-types";
 
-import { ether, getCurrentBlockTimestamp, impersonate, randomAddress } from "lib";
-import { TOTAL_BASIS_POINTS } from "lib/constants";
+import { ether, getCurrentBlockTimestamp, impersonate, randomAddress, TOTAL_BASIS_POINTS } from "lib";
 
 import { Snapshot } from "test/suite";
 
@@ -73,9 +63,11 @@ describe("OracleReportSanityChecker.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin, elRewardsVault, stranger, manager, withdrawalVault] = await ethers.getSigners();
 
-    await setBalance(withdrawalVault.address, ether("500"));
+    await (await connectNetworkHelpers()).setBalance(withdrawalVault.address, ether("500"));
 
     withdrawalQueue = await ethers.deployContract("WithdrawalQueue__MockForSanityChecker");
     burner = await ethers.deployContract("Burner__MockForSanityChecker");
@@ -1268,7 +1260,7 @@ describe("OracleReportSanityChecker.sol", () => {
     });
 
     it("passes all checks with correct oracle report data", async () => {
-      await expect(checker.connect(accountingSigher).checkAccountingOracleReport(...report())).not.to.be.reverted;
+      await expect(checker.connect(accountingSigher).checkAccountingOracleReport(...report())).not.to.be.revert(ethers);
     });
 
     it("handles zero time passed for annual balance increase", async () => {
@@ -1279,7 +1271,7 @@ describe("OracleReportSanityChecker.sol", () => {
             timeElapsed: 0n,
           }),
         ),
-      ).not.to.be.reverted;
+      ).not.to.be.revert(ethers);
     });
 
     it("handles zero pre CL balance estimating balance increase", async () => {
@@ -1290,7 +1282,7 @@ describe("OracleReportSanityChecker.sol", () => {
             postCLBalance: 1000n,
           }),
         ),
-      ).not.to.be.reverted;
+      ).not.to.be.revert(ethers);
     });
 
     it("handles appeared validators", async () => {
@@ -1301,7 +1293,7 @@ describe("OracleReportSanityChecker.sol", () => {
             postCLValidators: correctOracleReport.preCLValidators + 2n,
           }),
         ),
-      ).not.to.be.reverted;
+      ).not.to.be.revert(ethers);
     });
 
     it("handles zero time passed for appeared validators", async () => {
@@ -1313,7 +1305,7 @@ describe("OracleReportSanityChecker.sol", () => {
             timeElapsed: 0n,
           }),
         ),
-      ).not.to.be.reverted;
+      ).not.to.be.revert(ethers);
     });
   });
 
@@ -1331,7 +1323,7 @@ describe("OracleReportSanityChecker.sol", () => {
     });
 
     it("works with correct validators count", async () => {
-      await expect(checker.checkExitBusOracleReport(maxExitRequests)).not.to.be.reverted;
+      await expect(checker.checkExitBusOracleReport(maxExitRequests)).not.to.be.revert(ethers);
     });
   });
 
@@ -1349,7 +1341,7 @@ describe("OracleReportSanityChecker.sol", () => {
     });
 
     it("works with correct exited validators count", async () => {
-      await expect(checker.checkExitedValidatorsRatePerDay(maxExitedValidators)).not.to.be.reverted;
+      await expect(checker.checkExitedValidatorsRatePerDay(maxExitedValidators)).not.to.be.revert(ethers);
     });
   });
 
@@ -1367,7 +1359,7 @@ describe("OracleReportSanityChecker.sol", () => {
     });
 
     it("works with correct count", async () => {
-      await expect(checker.checkNodeOperatorsPerExtraDataItemCount(12, maxCount)).not.to.be.reverted;
+      await expect(checker.checkNodeOperatorsPerExtraDataItemCount(12, maxCount)).not.to.be.revert(ethers);
     });
   });
 
@@ -1385,7 +1377,7 @@ describe("OracleReportSanityChecker.sol", () => {
     });
 
     it("works with correct count", async () => {
-      await expect(checker.checkExtraDataItemsCountPerTransaction(maxCount)).not.to.be.reverted;
+      await expect(checker.checkExtraDataItemsCountPerTransaction(maxCount)).not.to.be.revert(ethers);
     });
   });
 

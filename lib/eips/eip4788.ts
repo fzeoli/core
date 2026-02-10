@@ -1,6 +1,8 @@
-import { ethers } from "hardhat";
+import { getEthers } from "../hardhat-connection.js";
 
 import { impersonate } from "lib";
+
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
 
 // Address of the Beacon Block Storage contract, which exposes beacon chain roots.
 // This corresponds to `BEACON_ROOTS_ADDRESS` as specified in EIP-4788.
@@ -25,6 +27,7 @@ export const updateBeaconBlockRoot = async (root: string): Promise<number> => {
 };
 
 export const ensureEIP4788BeaconBlockRootContractPresent = async (): Promise<void> => {
+  const ethers = await getEthers();
   const code = await ethers.provider.getCode(BEACON_ROOTS_ADDRESS);
 
   if (code === "0x") {

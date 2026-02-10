@@ -1,8 +1,8 @@
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { ConsensusContract__Mock } from "typechain-types";
+import type { ConsensusContract__Mock } from "typechain-types";
 
 import {
   BASE_CONSENSUS_VERSION,
@@ -45,6 +45,7 @@ export async function deployBaseOracle(
     mockMember = admin,
   } = {},
 ) {
+  await connectEthers();
   if (!consensusContract) {
     consensusContract = await ethers.deployContract("ConsensusContract__Mock", [
       slotsPerEpoch,

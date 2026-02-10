@@ -1,6 +1,6 @@
 import { mockDGAragonVoting } from "scripts/utils/upgrade";
 
-import { readNetworkState } from "lib/state-file";
+import { readNetworkState } from "../../../../../lib/state-file.js";
 
 export async function main(): Promise<ReturnType<typeof mockDGAragonVoting>> {
   const state = readNetworkState();

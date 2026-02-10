@@ -1,11 +1,12 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
 import { HexString } from "ethers/lib.commonjs/utils/data";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { OracleDaemonConfig, OracleDaemonConfig__factory } from "typechain-types";
+import type { OracleDaemonConfig } from "typechain-types";
+import { OracleDaemonConfig__factory } from "typechain-types";
 
 import { Snapshot } from "test/suite";
 
@@ -24,6 +25,8 @@ describe("OracleDaemonConfig.sol", () => {
   const defaultValue: HexString = "0xbec001";
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin, stranger, configPrimaryManager, configSecondaryManager] = await ethers.getSigners();
 
     oracleDaemonConfig = await new OracleDaemonConfig__factory(deployer).deploy(admin, [

@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { ethers } from "hardhat";
+import { getEthers } from "./hardhat-connection.js";
 
 import { log } from "./log";
+
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
 
 class StepsFileNotFoundError extends Error {
   constructor(filePath: string) {
@@ -33,6 +35,7 @@ async function applySteps(steps: string[]) {
     return; // All steps have been deployed
   }
 
+  const ethers = await getEthers();
   for (const step of steps) {
     const migrationFile = resolveMigrationFile(step);
 

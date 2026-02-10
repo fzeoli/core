@@ -1,9 +1,11 @@
 import { hexlify, parseUnits, randomBytes, zeroPadBytes, zeroPadValue } from "ethers";
-import { ethers } from "hardhat";
+import { getEthers } from "./hardhat-connection.js";
+
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
 
 import { PublicKey, SecretKey, Signature, verify } from "@chainsafe/blst";
 
-import { IStakingVault, SSZBLSHelpers, SSZMerkleTree } from "typechain-types";
+import type { IStakingVault, SSZBLSHelpers, SSZMerkleTree } from "typechain-types";
 import {
   BLS12_381,
   PredepositGuarantee,
@@ -236,6 +238,7 @@ export interface LocalMerkleTree {
 export const prepareLocalMerkleTree = async (
   gIndex = "0x0000000000000000000000000000000000000000000000000096000000000028",
 ): Promise<LocalMerkleTree> => {
+  const ethers = await getEthers();
   const sszMerkleTree: SSZMerkleTree = await ethers.deployContract("SSZMerkleTree", [gIndex], {});
   const firstValidator = generateValidator();
 

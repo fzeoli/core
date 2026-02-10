@@ -6,10 +6,10 @@ import * as toml from "@iarna/toml";
 import { IDualGovernance, IEmergencyProtectedTimelock } from "typechain-types";
 
 import { advanceChainTime, ether, log } from "lib";
-import { impersonate } from "lib/account";
-import { UpgradeParameters, validateUpgradeParameters } from "lib/config-schemas";
-import { loadContract } from "lib/contract";
-import { DeploymentState, getAddress, Sk } from "lib/state-file";
+import { impersonate } from "../../../lib/account.js";
+import { UpgradeParameters, validateUpgradeParameters } from "../../../lib/config-schemas.js";
+import { loadContract } from "../../../lib/contract.js";
+import { DeploymentState, getAddress, Sk } from "../../../lib/state-file.js";
 
 import { ONE_HOUR } from "test/suite";
 

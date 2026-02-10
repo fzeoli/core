@@ -1,11 +1,11 @@
 import { expect } from "chai";
 import { ContractMethodArgs, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { beforeEach } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard } from "typechain-types";
+import type { Dashboard } from "typechain-types";
 
 import { days, ether, MAX_SANE_SETTLED_GROWTH, PDGPolicy, randomValidatorPubkey } from "lib";
 import {
@@ -19,8 +19,8 @@ import {
   setupLidoForVaults,
   testMethod,
   VaultRoles,
-} from "lib/protocol";
-import { vaultRoleKeys } from "lib/protocol/helpers/vaults";
+} from "../../../../../lib/protocol.js";
+import { vaultRoleKeys } from "../../../../../lib/protocol/helpers/vaults.js";
 
 import { Snapshot } from "test/suite";
 

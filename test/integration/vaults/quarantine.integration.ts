@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, LazyOracle, StakingVault, VaultHub } from "typechain-types";
+import type { Dashboard, LazyOracle, StakingVault, VaultHub } from "typechain-types";
 
 import { advanceChainTime, ether } from "lib";
 import {
@@ -13,7 +13,7 @@ import {
   reportVaultDataWithProof,
   setupLidoForVaults,
   waitNextAvailableReportTime,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -36,6 +36,7 @@ describe("Integration: Quarantine", () => {
   const LARGE_UNSAFE_VALUE = ether("1000");
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 

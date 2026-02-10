@@ -1,12 +1,11 @@
 import { expect } from "chai";
 import { randomBytes } from "crypto";
 import { AbiCoder, hexlify } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { getStorageAt, setCode } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Address__Harness, Recipient__MockForAddress } from "typechain-types";
+import type { Address__Harness, Recipient__MockForAddress } from "typechain-types";
 
 import { batch, certainAddress } from "lib";
 
@@ -24,6 +23,8 @@ describe("WithdrawalsManagerProxy.sol:address", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, user] = await ethers.getSigners();
 
     address = await ethers.deployContract("Address__Harness", deployer);
@@ -37,7 +38,7 @@ describe("WithdrawalsManagerProxy.sol:address", () => {
   context("isContract", () => {
     it("Returns true if the account is a contract", async () => {
       const someContract = certainAddress("test:address-lib:random-contract");
-      await setCode(someContract, "0xabcd");
+      await (await connectNetworkHelpers()).setCode(someContract, "0xabcd");
 
       expect(await address.isContract(someContract)).to.be.true;
     });
@@ -56,7 +57,7 @@ describe("WithdrawalsManagerProxy.sol:address", () => {
 
     it("Reverts if the recipient rejects", async () => {
       const rejectingRecipient = certainAddress("test:address-lib:rejecting-contract");
-      await setCode(rejectingRecipient, INVALID_BYTECODE);
+      await (await connectNetworkHelpers()).setCode(rejectingRecipient, INVALID_BYTECODE);
 
       await expect(address.sendValue(rejectingRecipient, 1n, { value: 1n })).to.be.revertedWith(
         "Address: unable to send value, recipient may have reverted",
@@ -214,7 +215,7 @@ describe("WithdrawalsManagerProxy.sol:address", () => {
           recipient.interface.encodeFunctionData("writeToStorage", [slot, value]),
         );
 
-        expect(await getStorageAt(await address.getAddress(), slot)).to.equal(value);
+        expect(await (await connectNetworkHelpers()).getStorageAt(await address.getAddress(), slot)).to.equal(value);
       });
 
       it("Reverts if the target is not a contract", async () => {
@@ -241,7 +242,7 @@ describe("WithdrawalsManagerProxy.sol:address", () => {
           "my error message",
         );
 
-        expect(await getStorageAt(await address.getAddress(), slot)).to.equal(value);
+        expect(await (await connectNetworkHelpers()).getStorageAt(await address.getAddress(), slot)).to.equal(value);
       });
 
       it("Reverts with custom error message", async () => {

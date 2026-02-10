@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { AccountingOracle__Harness } from "typechain-types";
+import type { AccountingOracle__Harness } from "typechain-types";
 
 import { deployAndConfigureAccountingOracle } from "test/deploy";
 
@@ -12,6 +12,10 @@ describe("AccountingOracle.sol:upgrade", () => {
     let admin: HardhatEthersSigner;
     let oracle: AccountingOracle__Harness;
     const NEW_CONSENSUS_VERSION = 42n; // Just a test value
+
+    before(async () => {
+      await connectEthers();
+    });
 
     beforeEach(async () => {
       [admin] = await ethers.getSigners();

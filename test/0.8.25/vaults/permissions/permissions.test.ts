@@ -1,23 +1,12 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { before } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  DepositContract__MockForStakingVault,
-  LidoLocator,
-  OperatorGrid__MockForPermissions,
-  Permissions__Harness,
-  Permissions__Harness__factory,
-  PredepositGuarantee__MockPermissions,
-  StakingVault,
-  StakingVault__factory,
-  UpgradeableBeacon,
-  VaultFactory__MockPermissions,
-  VaultHub__MockPermissions,
-} from "typechain-types";
+import type { DepositContract__MockForStakingVault, LidoLocator, OperatorGrid__MockForPermissions, Permissions__Harness, PredepositGuarantee__MockPermissions, StakingVault, UpgradeableBeacon, VaultFactory__MockPermissions, VaultHub__MockPermissions } from "typechain-types";
+import { Permissions__Harness__factory, StakingVault__factory } from "typechain-types";
 
 import { certainAddress, days, deployEIP7002WithdrawalRequestContract, ether, findEvents, getRandomSigners } from "lib";
 
@@ -78,6 +67,7 @@ describe("Permissions", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [
       deployer,
       defaultAdmin,

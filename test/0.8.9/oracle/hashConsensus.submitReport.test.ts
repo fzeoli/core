@@ -1,8 +1,8 @@
 import { expect } from "chai";
-import { Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION } from "lib";
 
@@ -29,7 +29,11 @@ describe("HashConsensus.sol:submitReport", function () {
     await consensus.addMember(await member1.getAddress(), 1);
   };
 
-  before(deploy);
+  before(async () => {
+    await connectEthers();
+
+    await deploy();
+  });
 
   beforeEach(async () => (originalState = await Snapshot.take()));
 

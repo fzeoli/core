@@ -1,14 +1,14 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { beforeEach } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { LazyOracle } from "typechain-types";
+import type { LazyOracle } from "typechain-types";
 
 import { days, ether, impersonate } from "lib";
-import { getProtocolContext, ProtocolContext, setupLidoForVaults, testMethod } from "lib/protocol";
+import { getProtocolContext, ProtocolContext, setupLidoForVaults, testMethod } from "../../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

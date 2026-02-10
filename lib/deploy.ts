@@ -1,12 +1,15 @@
-import { ContractFactory, ContractTransactionReceipt, Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt, Signer } from "ethers";
+import { ContractFactory } from "ethers";
+import { getEthers } from "./hardhat-connection.js";
 import { FactoryOptions } from "hardhat/types";
 
-import { LidoLocator } from "typechain-types";
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
 
-import { addContractHelperFields, DeployedContract, getContractPath, loadContract, LoadedContract } from "lib/contract";
-import { ConvertibleToString, cy, log, yl } from "lib/log";
-import { incrementGasUsed, Sk, updateObjectInState } from "lib/state-file";
+import type { LidoLocator } from "typechain-types";
+
+import { addContractHelperFields, DeployedContract, getContractPath, loadContract, LoadedContract } from "./contract.js";
+import { ConvertibleToString, cy, log, yl } from "./log.js";
+import { incrementGasUsed, Sk, updateObjectInState } from "./state-file.js";
 
 import { keysOf } from "./protocol/types";
 
@@ -49,6 +52,7 @@ export async function makeTx(
 }
 
 async function getDeployTxParams(deployer: string) {
+  const ethers = await getEthers();
   const deployerSigner = await ethers.provider.getSigner();
   if (deployer !== deployerSigner.address) {
     throw new Error("DEPLOYER set in ENV must correspond to the first signer of hardhat");
@@ -73,6 +77,7 @@ async function deployContractType2(
   withStateFile = true,
   signerOrOptions?: Signer | FactoryOptions,
 ): Promise<DeployedContract> {
+  const ethers = await getEthers();
   const txParams = await getDeployTxParams(deployer);
   const factory = (await ethers.getContractFactory(artifactName, signerOrOptions)) as ContractFactory;
   const contract = await factory.deploy(...constructorArgs, txParams);
@@ -239,6 +244,7 @@ export async function updateProxyImplementation(
 }
 
 async function getLocatorConfig(locatorAddress: string) {
+  const ethers = await getEthers();
   const locator = await ethers.getContractAt("LidoLocator", locatorAddress);
 
   const locatorKeys = keysOf<LidoLocator.ConfigStruct>()([

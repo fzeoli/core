@@ -1,12 +1,13 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { describe } from "mocha";
 
 import { GWEI_TO_WEI } from "@nomicfoundation/ethereumjs-util";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Lido, StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
+
+import type { Lido, StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
 
 import { advanceChainTime, ether } from "lib";
 
@@ -30,6 +31,7 @@ describe("VaultHub.sol:withdrawal", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, user, redemptionMaster, stranger] = await ethers.getSigners();
 
     vaultsContext = await deployVaults({ deployer, admin: user });
@@ -71,7 +73,7 @@ describe("VaultHub.sol:withdrawal", () => {
       await connectedVault.connect(user).fund({ value: ether("100") });
       await vaultsContext.reportVault({ vault: connectedVault, totalValue: ether("100") });
 
-      await setBalance(await connectedVault.getAddress(), 0);
+      await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), 0);
 
       const withdrawable = await vaultHub.withdrawableValue(connectedVault);
       expect(withdrawable).to.equal(0n);
@@ -153,7 +155,7 @@ describe("VaultHub.sol:withdrawal", () => {
       expect(await vaultHub.withdrawableValue(connectedVault)).to.equal(ether("5"));
 
       const balance = ether("5");
-      await setBalance(await connectedVault.getAddress(), balance);
+      await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), balance);
       expect(await vaultHub.totalValue(connectedVault)).to.equal(totalValue);
       expect(await vaultHub.locked(connectedVault)).to.equal(ether("4"));
 
@@ -179,7 +181,7 @@ describe("VaultHub.sol:withdrawal", () => {
       expect(await vaultHub.withdrawableValue(connectedVault)).to.equal(ether("4"));
 
       const balance = ether("5");
-      await setBalance(await connectedVault.getAddress(), balance);
+      await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), balance);
       expect(await vaultHub.totalValue(connectedVault)).to.equal(totalValue);
       expect(await vaultHub.locked(connectedVault)).to.equal(ether("4"));
 
@@ -246,7 +248,7 @@ describe("VaultHub.sol:withdrawal", () => {
       await vaultsContext.reportVault({ vault: connectedVault, totalValue });
 
       // gift to the vault
-      await setBalance(await connectedVault.getAddress(), totalValue * 10n);
+      await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), totalValue * 10n);
 
       expect(await vaultHub.totalValue(connectedVault)).to.equal(totalValue);
       expect(await vaultHub.locked(connectedVault)).to.equal(CONNECTION_DEPOSIT);
@@ -377,7 +379,7 @@ describe("VaultHub.sol:withdrawal", () => {
     it.skip("handles withdrawal with maximum (uint104) vault balance", async () => {
       const maxUint104 = 2n ** 104n - 1n;
 
-      await setBalance(await connectedVault.getAddress(), maxUint104);
+      await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), maxUint104);
       await vaultsContext.reportVault({ vault: connectedVault, totalValue: maxUint104 });
 
       expect(await vaultHub.totalValue(connectedVault)).to.equal(maxUint104);
@@ -442,7 +444,7 @@ describe("VaultHub.sol:withdrawal", () => {
       await vaultHub.connect(redemptionMaster).setLiabilitySharesTarget(connectedVault, targetShares);
 
       const elBalance = totalValue - clBalance;
-      await setBalance(await connectedVault.getAddress(), elBalance);
+      await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), elBalance);
 
       expect(await vaultHub.totalValue(connectedVault)).to.equal(totalValue);
       expect(await vaultHub.locked(connectedVault)).to.equal(ether("6")); // 5 shares + 1 minimal reserve = 6
@@ -747,7 +749,7 @@ describe("VaultHub.sol:withdrawal", () => {
               .setLiabilitySharesTarget(connectedVault, testCase.liabilitySharesTarget);
           }
 
-          await setBalance(await connectedVault.getAddress(), testCase.balance);
+          await (await connectNetworkHelpers()).setBalance(await connectedVault.getAddress(), testCase.balance);
 
           const withdrawable = await vaultHub.withdrawableValue(connectedVault);
           expect(withdrawable).to.equal(testCase.expectedWithdrawable);

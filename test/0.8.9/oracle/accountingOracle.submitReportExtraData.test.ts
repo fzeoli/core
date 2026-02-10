@@ -1,16 +1,12 @@
 import { expect } from "chai";
-import { BigNumberish, ZeroHash } from "ethers";
-import { ethers } from "hardhat";
+import type { BigNumberish } from "ethers";
+import { ZeroHash } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  AccountingOracle__Harness,
-  HashConsensus__Harness,
-  OracleReportSanityChecker,
-  StakingRouter__MockForAccountingOracle,
-} from "typechain-types";
+import type { AccountingOracle__Harness, HashConsensus__Harness, OracleReportSanityChecker, StakingRouter__MockForAccountingOracle } from "typechain-types";
 
 import {
   AO_CONSENSUS_VERSION,
@@ -80,6 +76,8 @@ describe("AccountingOracle.sol:submitReportExtraData", () => {
   let member1: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
+
     [admin, member1] = await ethers.getSigners();
     const deployed = await deployAndConfigureAccountingOracle(admin.address);
     oracle = deployed.oracle;

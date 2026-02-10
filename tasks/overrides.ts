@@ -2,31 +2,25 @@ import path from "node:path";
 import * as process from "node:process";
 
 import { globSync } from "glob";
-import { TASK_COMPILE_SOLIDITY_GET_SOURCE_PATHS, TASK_TEST_GET_TEST_FILES } from "hardhat/builtin-tasks/task-names";
-import { subtask } from "hardhat/config";
+
+// In Hardhat 3, subtask overriding is handled differently through hooks
+// This file now exports configuration that can be used by the build process
 
 /**
- * This is a workaround for having an additional source directory for compilation.
- * It allows Solidity files in the test directory to be compiled alongside the main contracts.
- *
- * Reference: https://github.com/NomicFoundation/hardhat/issues/776#issuecomment-1713584386
+ * Get additional source paths for compilation.
+ * This includes Solidity files in the test directory.
  */
-subtask(TASK_COMPILE_SOLIDITY_GET_SOURCE_PATHS).setAction(async (_, hre, runSuper) => {
-  const paths = await runSuper();
-
-  const otherDirectoryGlob = path.join(hre.config.paths.root, "test", "**", "*.sol");
+export function getAdditionalSourcePaths(rootPath: string): string[] {
+  const otherDirectoryGlob = path.join(rootPath, "test", "**", "*.sol");
   // Exclude test, helper and script files (those ending with .t.sol, .h.sol, or .s.sol)
   // as they are not part of the contracts that need to be compiled for Hardhat.
-  const otherPaths = globSync(otherDirectoryGlob).filter((x) => !/\.([ths]\.sol)$/.test(x));
-
-  return [...paths, ...otherPaths];
-});
+  return globSync(otherDirectoryGlob).filter((x) => !/\.([ths]\.sol)$/.test(x));
+}
 
 /**
- * This is a workaround for skipping integration tests when coverage is enabled.
+ * Filter test files based on coverage mode.
  */
-subtask(TASK_TEST_GET_TEST_FILES).setAction(async (_, __, runSuper) => {
-  const paths = await runSuper();
+export function filterTestFiles(paths: string[]): string[] {
   if (process.env.COVERAGE === "unit") {
     return paths.filter((x: string) => !x.includes("test/integration/"));
   }
@@ -34,4 +28,4 @@ subtask(TASK_TEST_GET_TEST_FILES).setAction(async (_, __, runSuper) => {
     return paths.filter((x: string) => !x.includes(".test.ts"));
   }
   return paths;
-});
+}

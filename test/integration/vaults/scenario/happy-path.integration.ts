@@ -1,12 +1,14 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, hexlify } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { hexlify } from "ethers";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { SecretKey } from "@chainsafe/blst";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Dashboard, SSZBLSHelpers, StakingVault } from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
+
+import type { Dashboard, SSZBLSHelpers, StakingVault } from "typechain-types";
 
 import {
   days,
@@ -18,7 +20,7 @@ import {
   prepareLocalMerkleTree,
   updateBalance,
 } from "lib";
-import { TOTAL_BASIS_POINTS } from "lib/constants";
+import { TOTAL_BASIS_POINTS } from "../../../../../lib/constants.js";
 import {
   calculateLockedValue,
   ensurePredepositGuaranteeUnpaused,
@@ -29,7 +31,7 @@ import {
   report,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
+} from "../../../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 import { ONE_DAY } from "test/suite/constants";
@@ -81,7 +83,8 @@ describe("Scenario: Staking Vaults Happy Path", () => {
     await setupLidoForVaults(ctx);
 
     // add ETH to NO for PDG deposit + gas
-    await setBalance(nodeOperator.address, ether((VALIDATORS_PER_VAULT + 1n).toString()));
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(nodeOperator.address, ether((VALIDATORS_PER_VAULT + 1n).toString()));
   });
 
   after(async () => await Snapshot.restore(snapshot));

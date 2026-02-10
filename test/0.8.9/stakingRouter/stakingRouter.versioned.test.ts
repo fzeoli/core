@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { randomBytes } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { StakingRouter } from "typechain-types";
+import type { StakingRouter } from "typechain-types";
 
 import { MAX_UINT256, proxify, randomAddress } from "lib";
 
@@ -18,6 +18,8 @@ describe("StakingRouter.sol:Versioned", () => {
   const petrifiedVersion = MAX_UINT256;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin] = await ethers.getSigners();
 
     // deploy staking router

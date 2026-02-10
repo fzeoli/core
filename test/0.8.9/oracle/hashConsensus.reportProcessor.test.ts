@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { Signer, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION, streccak } from "lib";
 
@@ -38,7 +39,11 @@ describe("HashConsensus.sol:reportProcessor", function () {
     snapshot = await Snapshot.refresh(snapshot);
   };
 
-  before(deploy);
+  before(async () => {
+    await connectEthers();
+
+    await deploy();
+  });
 
   context("initial setup", () => {
     afterEach(rollback);

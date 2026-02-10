@@ -1,5 +1,6 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, ethers, keccak256 } from "ethers";
+import type { ContractTransactionReceipt } from "ethers";
+import { ethers, keccak256 } from "ethers";
 
 import {
   HistoricalHeaderWitnessStruct,

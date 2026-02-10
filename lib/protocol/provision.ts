@@ -1,9 +1,12 @@
-import { certainAddress, ether, impersonate, log } from "lib";
 import {
+  certainAddress,
+  ether,
+  impersonate,
+  log,
   ensureEIP4788BeaconBlockRootContractPresent,
   ensureEIP7002WithdrawalRequestContractPresent,
   ensureEIP7251MaxEffectiveBalanceRequestContractPresent,
-} from "lib/eips";
+} from "lib";
 
 import {
   ensureDsmGuardians,

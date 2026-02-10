@@ -1,11 +1,12 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
+
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { ether } from "lib";
-import { getProtocolContext, ProtocolContext, report } from "lib/protocol";
+import { getProtocolContext, ProtocolContext, report } from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -17,12 +18,14 @@ describe("Integration: Negative rebase", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     snapshot = await Snapshot.take();
 
     [ethHolder] = await ethers.getSigners();
-    await setBalance(ethHolder.address, ether("1000000"));
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(ethHolder.address, ether("1000000"));
     const network = await ethers.provider.getNetwork();
 
     // In case of sepolia network, transfer some BEPOLIA tokens to the adapter contract

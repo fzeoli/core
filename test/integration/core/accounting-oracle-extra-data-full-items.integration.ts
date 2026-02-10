@@ -1,11 +1,12 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { NodeOperatorsRegistry } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { NodeOperatorsRegistry } from "typechain-types";
 
 import {
   advanceChainTime,
@@ -18,11 +19,11 @@ import {
   RewardDistributionState,
   setAnnualBalanceIncreaseLimit,
 } from "lib";
-import { getProtocolContext, ProtocolContext, withCSM } from "lib/protocol";
-import { reportWithoutExtraData } from "lib/protocol/helpers/accounting";
-import { norSdvtEnsureOperators } from "lib/protocol/helpers/nor-sdvt";
-import { removeStakingLimit, setModuleStakeShareLimit } from "lib/protocol/helpers/staking";
-import { CSM_MODULE_ID, NOR_MODULE_ID, SDVT_MODULE_ID } from "lib/protocol/helpers/staking-module";
+import { getProtocolContext, ProtocolContext, withCSM } from "../../../../lib/protocol.js";
+import { reportWithoutExtraData } from "../../../../lib/protocol/helpers/accounting.js";
+import { norSdvtEnsureOperators } from "../../../../lib/protocol/helpers/nor-sdvt.js";
+import { removeStakingLimit, setModuleStakeShareLimit } from "../../../../lib/protocol/helpers/staking.js";
+import { CSM_MODULE_ID, NOR_MODULE_ID, SDVT_MODULE_ID } from "../../../../lib/protocol/helpers/staking-module.js";
 
 import { MAX_BASIS_POINTS, Snapshot } from "test/suite";
 
@@ -65,11 +66,13 @@ describe("Integration: AccountingOracle extra data full items", () => {
   let maxItemsPerExtraDataTransaction: number;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     snapshot = await Snapshot.take();
 
     [stranger] = await ethers.getSigners();
-    await setBalance(stranger.address, ether("1000000"));
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(stranger.address, ether("1000000"));
 
     const { oracleReportSanityChecker } = ctx.contracts;
     // Need this to pass the annual balance increase limit check in sanity checker for scratch deploy

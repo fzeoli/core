@@ -1,17 +1,11 @@
 import { expect } from "chai";
 import { ZeroHash } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Accounting__MockForAccountingOracle,
-  AccountingOracle__Harness,
-  HashConsensus__Harness,
-  StakingRouter__MockForAccountingOracle,
-  WithdrawalQueue__MockForAccountingOracle,
-} from "typechain-types";
+import type { Accounting__MockForAccountingOracle, AccountingOracle__Harness, HashConsensus__Harness, StakingRouter__MockForAccountingOracle, WithdrawalQueue__MockForAccountingOracle } from "typechain-types";
 
 import {
   AO_CONSENSUS_VERSION,
@@ -64,6 +58,8 @@ describe("AccountingOracle.sol:happyPath", () => {
   let stranger: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
+
     [admin, member1, member2, member3, stranger] = await ethers.getSigners();
 
     const deployed = await deployAndConfigureAccountingOracle(admin.address);

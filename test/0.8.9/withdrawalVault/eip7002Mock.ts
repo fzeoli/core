@@ -1,14 +1,22 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, ContractTransactionResponse } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt, ContractTransactionResponse, Interface } from "ethers";
+import { Interface as EthersInterface } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { EIP7002WithdrawalRequest__Mock } from "typechain-types";
+import type { EIP7002WithdrawalRequest__Mock } from "typechain-types";
 
 import { EIP7002_ADDRESS, findEventsWithInterfaces } from "lib";
 
 const eventName = "RequestAdded__Mock";
 const eip7002MockEventABI = [`event ${eventName}(bytes request, uint256 fee)`];
-const eip7002MockInterface = new ethers.Interface(eip7002MockEventABI);
+let eip7002MockInterface: Interface | null = null;
+
+function getEip7002MockInterface(): Interface {
+  if (!eip7002MockInterface) {
+    eip7002MockInterface = new EthersInterface(eip7002MockEventABI);
+  }
+  return eip7002MockInterface;
+}
 
 export const deployEIP7002WithdrawalRequestContractMock = async (
   fee: bigint,
@@ -31,7 +39,7 @@ export function encodeEIP7002Payload(pubkey: string, amount: bigint): string {
 }
 
 export function findEIP7002MockEvents(receipt: ContractTransactionReceipt) {
-  return findEventsWithInterfaces(receipt!, eventName, [eip7002MockInterface]);
+  return findEventsWithInterfaces(receipt!, eventName, [getEip7002MockInterface()]);
 }
 
 export const testEIP7002Mock = async (

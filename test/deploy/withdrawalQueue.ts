@@ -1,15 +1,9 @@
-import { ContractTransactionResponse } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionResponse } from "ethers";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  NFTDescriptor__MockForWithdrawalQueue,
-  OssifiableProxy,
-  StETHPermit__HarnessForWithdrawalQueueDeploy,
-  WithdrawalQueueERC721,
-  WstETH__HarnessForWithdrawalQueueDeploy,
-} from "typechain-types";
+import type { NFTDescriptor__MockForWithdrawalQueue, OssifiableProxy, StETHPermit__HarnessForWithdrawalQueueDeploy, WithdrawalQueueERC721, WstETH__HarnessForWithdrawalQueueDeploy } from "typechain-types";
 
 import { ONE_ETHER, proxify, WITHDRAWAL_QUEUE_NAME, WITHDRAWAL_QUEUE_SYMBOL } from "lib";
 
@@ -40,6 +34,7 @@ interface WithdrawalQueueDeploymentParams extends BaseWithdrawalQueueDeploymentP
 export const MOCK_NFT_DESCRIPTOR_BASE_URI = "https://example-descriptor.com/";
 
 async function deployNftDescriptor() {
+  await connectEthers();
   const nftDescriptor = await ethers.deployContract("NFTDescriptor__MockForWithdrawalQueue", [
     MOCK_NFT_DESCRIPTOR_BASE_URI,
   ]);
@@ -48,6 +43,7 @@ async function deployNftDescriptor() {
 }
 
 async function deployStEthMock(stEthSettings: StEthDeploymentParams) {
+  await connectEthers();
   const stEth = await ethers.deployContract("StETHPermit__HarnessForWithdrawalQueueDeploy", {
     value: stEthSettings.initialStEth,
   });
@@ -69,6 +65,7 @@ async function deployStEthMock(stEthSettings: StEthDeploymentParams) {
 }
 
 async function deployWstEthMock(stEthAddress: string) {
+  await connectEthers();
   const wstEth = await ethers.deployContract("WstETH__HarnessForWithdrawalQueueDeploy", [stEthAddress]);
   return { wstEth, wstEthAddress: await wstEth.getAddress() };
 }
@@ -78,6 +75,7 @@ async function deployWithdrawalQueueImpl({
   name = WITHDRAWAL_QUEUE_NAME,
   symbol = WITHDRAWAL_QUEUE_SYMBOL,
 }: BaseWithdrawalQueueDeploymentParams = {}) {
+  await connectEthers();
   const { nftDescriptor, nftDescriptorAddress } = await deployNftDescriptor();
   const { stEth, stEthAddress } = await deployStEthMock(stEthSettings);
   const { wstEth, wstEthAddress } = await deployWstEthMock(stEthAddress);

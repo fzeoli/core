@@ -1,14 +1,16 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../../hardhat-compat.js";
 
-import { time } from "@nomicfoundation/hardhat-network-helpers";
-
-import { PausableUntil__Harness } from "typechain-types";
+import type { PausableUntil__Harness } from "typechain-types";
 
 import { MAX_UINT256 } from "lib";
 
 describe("PausableUtils.sol", () => {
   let pausable: PausableUntil__Harness;
+
+  before(async () => {
+    await connectEthers();
+  });
 
   beforeEach(async () => {
     pausable = await ethers.deployContract("PausableUntil__Harness");
@@ -65,7 +67,7 @@ describe("PausableUtils.sol", () => {
 
     it("Returns the duration since the contract was paused", async () => {
       await pausable.harness__pauseFor(1000n);
-      const timestamp = await time.latest();
+      const timestamp = await (await connectNetworkHelpers()).time.latest();
 
       expect(await pausable.getResumeSinceTimestamp()).to.equal(timestamp + 1000);
     });
@@ -103,7 +105,7 @@ describe("PausableUtils.sol", () => {
     });
 
     it("Pauses contract correctly and emits `Paused` event", async () => {
-      const timestamp = await time.latest();
+      const timestamp = await (await connectNetworkHelpers()).time.latest();
 
       await expect(pausable.harness__pauseUntil(timestamp + 1000))
         .to.emit(pausable, "Paused")

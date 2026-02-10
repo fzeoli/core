@@ -1,18 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  ERC721Receiver__Mock,
-  NFTDescriptor__MockForWithdrawalQueue,
-  Receiver__MockForWithdrawalQueueBase,
-  StETH__HarnessForWithdrawalQueue,
-  WithdrawalQueueERC721,
-  WstETH__MockForWithdrawalQueue,
-} from "typechain-types";
+import type { ERC721Receiver__Mock, NFTDescriptor__MockForWithdrawalQueue, Receiver__MockForWithdrawalQueueBase, StETH__HarnessForWithdrawalQueue, WithdrawalQueueERC721, WstETH__MockForWithdrawalQueue } from "typechain-types";
 
 import {
   ERC165_INTERFACE_ID,
@@ -59,6 +51,8 @@ describe("WithdrawalQueueERC721.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [owner, user, stranger, tokenManager, finalizer] = await ethers.getSigners();
 
     nftDescriptor = await ethers.deployContract("NFTDescriptor__MockForWithdrawalQueue", [
@@ -407,7 +401,7 @@ describe("WithdrawalQueueERC721.sol", () => {
     });
 
     it("Reverts when token is already claimed", async () => {
-      await setBalance(queueAddress, ether("10.00"));
+      await (await connectNetworkHelpers()).setBalance(queueAddress, ether("10.00"));
 
       await queue.connect(user).requestWithdrawals([ether("25.00")], user);
       await queue.connect(finalizer).finalize(1, shareRate(300n), { value: ether("25.00") });
@@ -641,7 +635,7 @@ describe("WithdrawalQueueERC721.sol", () => {
     });
 
     it("Reverts if request is already claimed", async () => {
-      await setBalance(queueAddress, ether("10.00"));
+      await (await connectNetworkHelpers()).setBalance(queueAddress, ether("10.00"));
 
       await queue.connect(user).requestWithdrawals([ether("25.00")], user);
       await queue.connect(finalizer).finalize(1, shareRate(300n), { value: ether("25.00") });

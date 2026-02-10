@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
@@ -11,8 +11,8 @@ import {
   report,
   setupLidoForVaults,
   waitNextAvailableReportTime,
-} from "lib/protocol";
-import { ether } from "lib/units";
+} from "../../../../lib/protocol.js";
+import { ether } from "../../../../lib/units.js";
 
 import { Snapshot } from "test/suite";
 

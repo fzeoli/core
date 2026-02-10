@@ -1,12 +1,13 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
+
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { advanceChainTime, ether } from "lib";
-import { LIMITER_PRECISION_BASE } from "lib/constants";
+import { LIMITER_PRECISION_BASE } from "../../../../lib/constants.js";
 import {
   getProtocolContext,
   ProtocolContext,
@@ -16,7 +17,7 @@ import {
   setupLidoForVaults,
   setupVaultWithBadDebt,
   upDefaultTierShareLimit,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 import { SHARE_RATE_PRECISION } from "test/suite/constants";
@@ -157,7 +158,8 @@ describe("Integration: Withdrawals finalization with bad debt internalization", 
 
     // Submit enough ETH
     await removeStakingLimit(ctx);
-    await setBalance(stranger.address, requestsSum + ether("1")); // Some extra for gas
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(stranger.address, requestsSum + ether("1")); // Some extra for gas
     await lido.connect(stranger).submit(ZeroAddress, { value: requestsSum });
 
     // Approve WQ to spend stETH
@@ -202,6 +204,7 @@ describe("Integration: Withdrawals finalization with bad debt internalization", 
   };
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 

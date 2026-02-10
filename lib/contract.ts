@@ -1,7 +1,11 @@
-import { BaseContract, ContractRunner } from "ethers";
-import { artifacts, ethers } from "hardhat";
+import type { ContractRunner } from "ethers";
+import { BaseContract } from "ethers";
+import { artifacts } from "hardhat";
+import { getEthers } from "./hardhat-connection.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
+
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
 
 interface LoadedContractHelper {
   name: string;
@@ -38,6 +42,7 @@ export async function loadContract<ContractType extends BaseContract>(
   address: string,
   signer?: HardhatEthersSigner,
 ) {
+  const ethers = await getEthers();
   if (!signer) {
     signer = await ethers.provider.getSigner();
   }

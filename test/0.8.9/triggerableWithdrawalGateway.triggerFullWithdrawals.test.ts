@@ -1,13 +1,10 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ZeroAddress as ZERO_ADDRESS } from "ethers";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  StakingRouter__MockForTWG,
-  TriggerableWithdrawalsGateway__Harness,
-  WithdrawalVault__MockForTWG,
-} from "typechain-types";
+import type { StakingRouter__MockForTWG, TriggerableWithdrawalsGateway__Harness, WithdrawalVault__MockForTWG } from "typechain-types";
 
 import { deployLidoLocator, updateLidoLocatorImplementation } from "../deploy/locator";
 
@@ -30,7 +27,6 @@ const exitRequests = [
   { moduleId: 2, nodeOpId: 0, valIndex: 1, valPubkey: PUBKEYS[2] },
 ];
 
-const ZERO_ADDRESS = ethers.ZeroAddress;
 
 describe("TriggerableWithdrawalsGateway.sol:triggerFullWithdrawals", () => {
   let triggerableWithdrawalsGateway: TriggerableWithdrawalsGateway__Harness;
@@ -49,6 +45,8 @@ describe("TriggerableWithdrawalsGateway.sol:triggerFullWithdrawals", () => {
   };
 
   before(async () => {
+    await connectEthers();
+
     [admin, authorizedEntity, stranger] = await ethers.getSigners();
 
     const locator = await deployLidoLocator();

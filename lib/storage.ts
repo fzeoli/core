@@ -1,8 +1,11 @@
-import { AddressLike, resolveAddress } from "ethers";
+import type { AddressLike } from "ethers";
+import { resolveAddress } from "ethers";
 
-import { getStorageAt } from "@nomicfoundation/hardhat-network-helpers";
+import { getNetworkHelpers } from "./hardhat-connection.js";
 
 import { streccak } from "lib";
+
+// Note: For functions that use networkHelpers, call `const networkHelpers = await getNetworkHelpers();` at the start
 
 /**
  * @dev Get the storage at a given position for a given contract
@@ -11,5 +14,6 @@ import { streccak } from "lib";
  * @returns The storage at the given position
  */
 export async function getStorageAtPosition(contract: AddressLike, positionTag: string): Promise<string> {
-  return getStorageAt(await resolveAddress(contract), streccak(positionTag));
+  const networkHelpers = await getNetworkHelpers();
+  return networkHelpers.getStorageAt(await resolveAddress(contract), streccak(positionTag));
 }

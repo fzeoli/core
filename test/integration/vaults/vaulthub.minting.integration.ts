@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, Lido, StakingVault, VaultHub } from "typechain-types";
+import type { Dashboard, Lido, StakingVault, VaultHub } from "typechain-types";
 
 import { BigIntMath, certainAddress, impersonate, TOTAL_BASIS_POINTS } from "lib";
 import {
@@ -12,9 +12,9 @@ import {
   getProtocolContext,
   ProtocolContext,
   setupLidoForVaults,
-} from "lib/protocol";
-import { ceilDiv, reportVaultDataWithProof, setStakingLimit } from "lib/protocol/helpers";
-import { ether } from "lib/units";
+} from "../../../../lib/protocol.js";
+import { ceilDiv, reportVaultDataWithProof, setStakingLimit } from "../../../../lib/protocol/helpers.js";
+import { ether } from "../../../../lib/units.js";
 
 import { Snapshot } from "test/suite";
 
@@ -32,6 +32,7 @@ describe("Integration: VaultHub ", () => {
   let lido: Lido;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 

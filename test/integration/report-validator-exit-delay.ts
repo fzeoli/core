@@ -1,10 +1,10 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 import { advanceChainTime, ether, getCurrentBlockTimestamp, updateBeaconBlockRoot } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { getProtocolContext, ProtocolContext } from "../../../lib/protocol.js";
 
 import {
   encodeExitRequestsDataListWithFormat,
@@ -25,6 +25,7 @@ describe("Integration: Report Validator Exit Delay", () => {
   const moduleId = 1; // NOR module ID
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     rootSnapshot = await Snapshot.take();
 

@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { keccak256 } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { ValidatorsExitBus__Harness } from "typechain-types";
+import type { ValidatorsExitBus__Harness } from "typechain-types";
 
 import { de0x, numberToHex } from "lib";
 
@@ -58,6 +58,8 @@ describe.skip("ValidatorsExitBusOracle.sol:helpers", () => {
   };
 
   before(async () => {
+    await connectEthers();
+
     [admin] = await ethers.getSigners();
 
     await deploy();

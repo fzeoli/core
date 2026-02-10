@@ -1,25 +1,15 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  ACL,
-  LazyOracle__MockForVaultHub,
-  Lido,
-  LidoLocator,
-  OperatorGrid__MockForVaultHub,
-  PredepositGuarantee__HarnessForFactory,
-  StakingVault__MockForVaultHub,
-  VaultFactory__MockForVaultHub,
-  VaultHub,
-} from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
 
-import { advanceChainTime, days, ether, getCurrentBlockTimestamp, impersonate } from "lib";
-import { ONE_GWEI, TOTAL_BASIS_POINTS } from "lib/constants";
-import { findEvents } from "lib/event";
+import type { ACL, LazyOracle__MockForVaultHub, Lido, LidoLocator, OperatorGrid__MockForVaultHub, PredepositGuarantee__HarnessForFactory, StakingVault__MockForVaultHub, VaultFactory__MockForVaultHub, VaultHub } from "typechain-types";
+
+import { advanceChainTime, days, ether, getCurrentBlockTimestamp, impersonate, ONE_GWEI, TOTAL_BASIS_POINTS, findEvents } from "lib";
 import { ceilDiv } from "lib/protocol";
 
 import { deployLidoDao, updateLidoLocatorImplementation } from "test/deploy";
@@ -109,6 +99,7 @@ describe("VaultHub.sol:owner-functions", () => {
   }
 
   before(async () => {
+    await connectEthers();
     [deployer, vaultOwner, newOwner, stranger, recipient] = await ethers.getSigners();
 
     // Deploy dependencies
@@ -825,7 +816,7 @@ describe("VaultHub.sol:owner-functions", () => {
       const OVERFLOW256 = MAX_UINT256 - MAX_UINT64 + 1n;
 
       const data = generateTriggerValidatorWithdrawalsData(SAMPLE_PUBKEY, OVERFLOW256, recipient);
-      await expect(vaultOwner.sendTransaction({ to: vaultHub, data, value: ether("1") })).to.be.reverted;
+      await expect(vaultOwner.sendTransaction({ to: vaultHub, data, value: ether("1") })).to.be.revert(ethers);
     });
 
     it("works for uint64 max value", async function () {
@@ -846,7 +837,7 @@ describe("VaultHub.sol:owner-functions", () => {
 
       expect(await vaultHub.isVaultHealthy(vaultAddress)).to.be.false;
 
-      await setBalance(vaultAddress, 0n); // simulate vault total value is on Beacon Chain
+      await (await connectNetworkHelpers()).setBalance(vaultAddress, 0n); // simulate vault total value is on Beacon Chain
 
       const healthShortfallShares = await vaultHub.healthShortfallShares(vaultAddress);
       const rebalanceShortfallValue = await lido.getPooledEthBySharesRoundUp(healthShortfallShares);
@@ -883,7 +874,7 @@ describe("VaultHub.sol:owner-functions", () => {
 
       expect(await vaultHub.isVaultHealthy(vaultAddress)).to.be.false;
 
-      await setBalance(vaultAddress, 0n); // simulate vault total value is on Beacon Chain
+      await (await connectNetworkHelpers()).setBalance(vaultAddress, 0n); // simulate vault total value is on Beacon Chain
 
       const healthShortfallShares = await vaultHub.healthShortfallShares(vaultAddress);
       const rebalanceShortfallValue = await lido.getPooledEthBySharesRoundUp(healthShortfallShares);

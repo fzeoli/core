@@ -1,15 +1,11 @@
 import { bigintToHex, bufToHex } from "bigint-conversion";
 import { expect } from "chai";
 import { hexlify, randomBytes } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  DepositContract__MockForBeaconChainDepositor,
-  StakingModule__MockForStakingRouter,
-  StakingRouter,
-} from "typechain-types";
+import type { DepositContract__MockForBeaconChainDepositor, StakingModule__MockForStakingRouter, StakingRouter } from "typechain-types";
 
 import { ether, getNextBlock, proxify } from "lib";
 
@@ -42,6 +38,8 @@ describe("StakingRouter.sol:module-sync", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin, user, lido] = await ethers.getSigners();
 
     depositContract = await ethers.deployContract("DepositContract__MockForBeaconChainDepositor", deployer);

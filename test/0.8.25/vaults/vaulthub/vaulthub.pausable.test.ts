@@ -1,11 +1,12 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { time } from "@nomicfoundation/hardhat-network-helpers";
 
-import { OperatorGrid, OssifiableProxy, StETH__HarnessForVaultHub, VaultHub } from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
+
+import type { OperatorGrid, OssifiableProxy, StETH__HarnessForVaultHub, VaultHub } from "typechain-types";
 
 import { ether, MAX_UINT256, randomAddress } from "lib";
 
@@ -29,6 +30,7 @@ describe("VaultHub.sol:pausableUntil", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, user, stranger] = await ethers.getSigners();
 
     const locator = await deployLidoLocator();
@@ -107,7 +109,7 @@ describe("VaultHub.sol:pausableUntil", () => {
       await expect(vaultHub.pauseFor(1000n)).to.emit(vaultHub, "Paused").withArgs(1000n);
 
       expect(await vaultHub.isPaused()).to.equal(true);
-      expect(await vaultHub.getResumeSinceTimestamp()).to.equal((await time.latest()) + 1000);
+      expect(await vaultHub.getResumeSinceTimestamp()).to.equal((await (await connectNetworkHelpers()).time.latest()) + 1000);
     });
 
     it("works for MAX_UINT256 duration", async () => {
@@ -130,13 +132,14 @@ describe("VaultHub.sol:pausableUntil", () => {
     });
 
     it("emits Paused event and change state", async () => {
-      const timestamp = await time.latest();
+      const helpers = await connectNetworkHelpers();
+      const timestamp = await helpers.time.latest();
 
       await expect(vaultHub.pauseUntil(timestamp + 1000)).to.emit(vaultHub, "Paused");
-      //  .withArgs(timestamp + 1000 - await time.latest()); // how to use last block timestamp in assertions
+      //  .withArgs(timestamp + 1000 - await helpers.time.latest()); // how to use last block timestamp in assertions
 
       expect(await vaultHub.isPaused()).to.equal(true);
-      expect(await vaultHub.getResumeSinceTimestamp()).to.greaterThanOrEqual((await time.latest()) + 1000);
+      expect(await vaultHub.getResumeSinceTimestamp()).to.greaterThanOrEqual((await helpers.time.latest()) + 1000);
     });
 
     it("works for MAX_UINT256 timestamp", async () => {
@@ -171,7 +174,7 @@ describe("VaultHub.sol:pausableUntil", () => {
       await expect(vaultHub.resume()).to.emit(vaultHub, "Resumed");
 
       expect(await vaultHub.isPaused()).to.equal(false);
-      expect(await vaultHub.getResumeSinceTimestamp()).to.equal(await time.latest());
+      expect(await vaultHub.getResumeSinceTimestamp()).to.equal(await (await connectNetworkHelpers()).time.latest());
     });
   });
 

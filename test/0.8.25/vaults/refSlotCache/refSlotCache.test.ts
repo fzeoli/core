@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
-import { HashConsensus__Mock, RefSlotCacheTest } from "typechain-types";
+import type { HashConsensus__Mock, RefSlotCacheTest } from "typechain-types";
 
 import { Snapshot } from "test/suite";
 
@@ -14,6 +14,7 @@ describe("RefSlotCache.sol", () => {
   const DEFAULT_INITIAL_REF_SLOT = 100n;
 
   before(async () => {
+    await connectEthers();
     consensus = await ethers.deployContract("HashConsensus__Mock", [DEFAULT_INITIAL_REF_SLOT]);
 
     refSlotCacheTest = await ethers.deployContract("RefSlotCacheTest", [consensus]);

@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { HashConsensus__Harness, ReportProcessor__Mock, ValidatorsExitBusOracle } from "typechain-types";
+import type { HashConsensus__Harness, ReportProcessor__Mock, ValidatorsExitBusOracle } from "typechain-types";
 
 import {
   EPOCHS_PER_FRAME,
@@ -18,6 +18,7 @@ import { deployLidoLocator, updateLidoLocatorImplementation } from "./locator";
 export const DATA_FORMAT_LIST = 1;
 
 async function deployMockAccountingOracle(secondsPerSlot = SECONDS_PER_SLOT, genesisTime = GENESIS_TIME) {
+  await connectEthers();
   const lido = await ethers.deployContract("Accounting__MockForAccountingOracle");
   const ao = await ethers.deployContract("AccountingOracle__MockForSanityChecker", [
     await lido.getAddress(),
@@ -33,6 +34,7 @@ async function deployOracleReportSanityCheckerForExitBus(
   accounting: string,
   admin: string,
 ) {
+  await connectEthers();
   return await ethers.getContractFactory("OracleReportSanityChecker").then((f) =>
     f.deploy(lidoLocator, accountingOracle, accounting, admin, {
       exitedValidatorsPerDayLimit: 0n,
@@ -52,6 +54,7 @@ async function deployOracleReportSanityCheckerForExitBus(
 }
 
 async function deployTWG() {
+  await connectEthers();
   return await ethers.deployContract("TriggerableWithdrawalsGateway__MockForVEB");
 }
 
@@ -65,6 +68,7 @@ export async function deployVEBO(
     initialEpoch = INITIAL_EPOCH,
   } = {},
 ) {
+  await connectEthers();
   const locator = await deployLidoLocator();
   const locatorAddr = await locator.getAddress();
 

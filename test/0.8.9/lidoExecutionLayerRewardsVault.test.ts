@@ -1,15 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  ERC721__Harness,
-  Lido__MockForElRewardsVault,
-  LidoExecutionLayerRewardsVault,
-  StETH__Harness,
-} from "typechain-types";
+import type { ERC721__Harness, Lido__MockForElRewardsVault, LidoExecutionLayerRewardsVault, StETH__Harness } from "typechain-types";
 
 import { batch, certainAddress, ether, impersonate } from "lib";
 
@@ -28,6 +23,8 @@ describe("LidoExecutionLayerRewardsVault.sol", () => {
   const treasury = certainAddress("test:elRewardsVault:treasury");
 
   before(async () => {
+    await connectEthers();
+
     [deployer, anyone] = await ethers.getSigners();
 
     lido = await ethers.deployContract("Lido__MockForElRewardsVault", deployer);

@@ -1,11 +1,12 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Dashboard, ERC20__Harness, EthRejector, Lido, StakingVault, WstETH } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { Dashboard, ERC20__Harness, EthRejector, Lido, StakingVault, WstETH } from "typechain-types";
 
 import { ether, impersonate } from "lib";
 import {
@@ -16,7 +17,7 @@ import {
   reportVaultDataWithProof,
   setupLidoForVaults,
   VaultRoles,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -252,7 +253,8 @@ describe("Integration: RecoverTokens in StakingVault and Dashboard", () => {
         const dashboardAddress = await dashboard.getAddress();
         const currentBalance = await ethers.provider.getBalance(dashboardAddress);
         const newBalance = currentBalance + ethAmount;
-        await setBalance(dashboardAddress, newBalance);
+        const helpers = await connectNetworkHelpers();
+        await helpers.setBalance(dashboardAddress, newBalance);
       });
 
       it("Allows admin to recover ETH from dashboard using EIP-7528 address", async () => {
@@ -622,7 +624,8 @@ describe("Integration: RecoverTokens in StakingVault and Dashboard", () => {
 
       // Add extra ETH to dashboard (not part of feeLeftover)
       const extraETH = ether("1");
-      await setBalance(await dashboard.getAddress(), dashboardBalance + extraETH);
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(await dashboard.getAddress(), dashboardBalance + extraETH);
 
       // Try to recover more than available (balance - feeLeftover)
       // Should fail because feeLeftover is protected

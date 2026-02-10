@@ -1,4 +1,5 @@
-import { ContractTransactionReceipt, Interface } from "ethers";
+import type { ContractTransactionReceipt } from "ethers";
+import { Interface } from "ethers";
 import hre from "hardhat";
 import { getMode } from "hardhat.helpers";
 

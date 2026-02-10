@@ -1,38 +1,9 @@
-import { BaseContract as EthersBaseContract, ContractTransactionReceipt, Interface, LogDescription } from "ethers";
+import type { ContractTransactionReceipt } from "ethers";
+import { BaseContract as EthersBaseContract, Interface, LogDescription } from "ethers";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Accounting,
-  AccountingOracle,
-  ACL,
-  Burner,
-  DepositSecurityModule,
-  HashConsensus,
-  ICSModule,
-  IStakingModule,
-  Kernel,
-  LazyOracle,
-  Lido,
-  LidoExecutionLayerRewardsVault,
-  LidoLocator,
-  NodeOperatorsRegistry,
-  OperatorGrid,
-  OracleDaemonConfig,
-  OracleReportSanityChecker,
-  PredepositGuarantee,
-  StakingRouter,
-  TriggerableWithdrawalsGateway,
-  UpgradeableBeacon,
-  ValidatorConsolidationRequests,
-  ValidatorExitDelayVerifier,
-  ValidatorsExitBusOracle,
-  VaultFactory,
-  VaultHub,
-  WithdrawalQueueERC721,
-  WithdrawalVault,
-  WstETH,
-} from "typechain-types";
+import type { Accounting, AccountingOracle, ACL, Burner, DepositSecurityModule, HashConsensus, ICSModule, IStakingModule, Kernel, LazyOracle, Lido, LidoExecutionLayerRewardsVault, LidoLocator, NodeOperatorsRegistry, OperatorGrid, OracleDaemonConfig, OracleReportSanityChecker, PredepositGuarantee, StakingRouter, TriggerableWithdrawalsGateway, UpgradeableBeacon, ValidatorConsolidationRequests, ValidatorExitDelayVerifier, ValidatorsExitBusOracle, VaultFactory, VaultHub, WithdrawalQueueERC721, WithdrawalVault, WstETH } from "typechain-types";
 
 export type LogDescriptionExtended = LogDescription & {
   address?: string;

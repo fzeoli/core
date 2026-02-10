@@ -1,6 +1,6 @@
 import { randomBytes } from "ethers";
 
-import { IStakingModule } from "typechain-types";
+import type { IStakingModule } from "typechain-types";
 
 import { LoadedContract } from "lib";
 

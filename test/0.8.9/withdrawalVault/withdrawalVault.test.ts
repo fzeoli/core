@@ -1,17 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  EIP7002WithdrawalRequest__Mock,
-  ERC20__Harness,
-  ERC721__Harness,
-  Lido__MockForWithdrawalVault,
-  WithdrawalVault__Harness,
-} from "typechain-types";
+import type { EIP7002WithdrawalRequest__Mock, ERC20__Harness, ERC721__Harness, Lido__MockForWithdrawalVault, WithdrawalVault__Harness } from "typechain-types";
 
 import { EIP7002_ADDRESS, EIP7002_MIN_WITHDRAWAL_REQUEST_FEE, MAX_UINT256, proxify } from "lib";
 
@@ -45,6 +38,8 @@ describe("WithdrawalVault.sol", () => {
   let vaultAddress: string;
 
   before(async () => {
+    await connectEthers();
+
     [owner, user, treasury] = await ethers.getSigners();
     // TODO
     [owner, treasury, triggerableWithdrawalsGateway, stranger] = await ethers.getSigners();
@@ -166,7 +161,7 @@ describe("WithdrawalVault.sol", () => {
     });
 
     it("Withdraws the requested amount", async () => {
-      await setBalance(vaultAddress, 10);
+      await (await connectNetworkHelpers()).setBalance(vaultAddress, 10);
 
       await expect(lido.mock_withdrawFromVault(vaultAddress, 1)).to.emit(lido, "WithdrawalsReceived").withArgs(1);
     });
@@ -216,7 +211,7 @@ describe("WithdrawalVault.sol", () => {
     });
 
     it("Reverts if the token is not a contract", async () => {
-      await expect(vault.recoverERC721(ZeroAddress, 0)).to.be.reverted;
+      await expect(vault.recoverERC721(ZeroAddress, 0)).to.be.revert(ethers);
     });
 
     it("Transfers the requested token id", async () => {

@@ -1,13 +1,13 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { NodeOperatorsRegistry, ValidatorsExitBusOracle, WithdrawalVault } from "typechain-types";
+import type { NodeOperatorsRegistry, ValidatorsExitBusOracle, WithdrawalVault } from "typechain-types";
 
 import { de0x, ether, numberToHex } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { getProtocolContext, ProtocolContext } from "../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 
@@ -61,6 +61,7 @@ describe("Scenario: ValidatorsExitBus Submit and Trigger Exits", () => {
   const exitRequestsHash: string = hashExitRequest(exitRequest);
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     veb = ctx.contracts.validatorsExitBusOracle;
     wv = ctx.contracts.withdrawalVault;

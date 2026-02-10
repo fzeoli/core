@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
-import { mine } from "@nomicfoundation/hardhat-network-helpers";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
 
-import { CLProofVerifier__Harness, SSZMerkleTree } from "typechain-types";
+import type { CLProofVerifier__Harness, SSZMerkleTree } from "typechain-types";
 
 import {
   generateBeaconHeader,
@@ -102,6 +102,7 @@ describe("CLProofVerifier.sol", () => {
   let snapshotState: string;
 
   before(async () => {
+    await connectEthers();
     const localTree = await prepareLocalMerkleTree();
     sszMerkleTree = localTree.sszMerkleTree;
     firstValidatorLeafIndex = localTree.firstValidatorLeafIndex;
@@ -303,7 +304,7 @@ describe("CLProofVerifier.sol", () => {
       provenValidator.container.withdrawalCredentials,
     );
 
-    await mine(1);
+    await (await connectNetworkHelpers()).mine(1);
 
     // curr works
     const timestampCurr = await setBeaconBlockRoot(curr.beaconRoot);

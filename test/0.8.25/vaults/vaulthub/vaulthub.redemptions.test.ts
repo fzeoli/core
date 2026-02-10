@@ -1,13 +1,14 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { describe } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
 
-import { ether } from "lib/units";
+import type { StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
+
+import { ether } from "lib";
 
 import { deployVaults } from "test/deploy";
 import { Snapshot } from "test/suite";
@@ -26,6 +27,7 @@ describe("VaultHub.sol:redemptions", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, user, stranger, redemptionMaster] = await ethers.getSigners();
 
     vaultsContext = await deployVaults({ deployer, admin: user });
@@ -156,7 +158,8 @@ describe("VaultHub.sol:redemptions", () => {
       // Simulate that the vault has no balance on EL
       const vaultAddress = await connectedVault.getAddress();
       const vaultBalanceBefore = await ethers.provider.getBalance(vaultAddress);
-      await setBalance(vaultAddress, 0);
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(vaultAddress, 0);
 
       // Report the vault with some fees, mint shares and set redemption shares to simulate that the vault has obligations
       await vaultsContext.reportVault({ vault: connectedVault, totalValue });
@@ -172,7 +175,7 @@ describe("VaultHub.sol:redemptions", () => {
       expect(record.redemptionShares).to.equal(redemptionShares);
 
       // Return the balance to the vault
-      await setBalance(vaultAddress, vaultBalanceBefore);
+      await helpers.setBalance(vaultAddress, vaultBalanceBefore);
 
       // Settle the obligations and check that the deposits are unpaused
       await expect(vaultHub.forceRebalance(connectedVault))

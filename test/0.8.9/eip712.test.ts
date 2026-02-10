@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { MaxUint256, TypedDataDomain, TypedDataEncoder, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { TypedDataDomain } from "ethers";
+import { MaxUint256, TypedDataEncoder, ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { EIP712StETH } from "typechain-types";
+import type { EIP712StETH } from "typechain-types";
 
 import { certainAddress } from "lib";
 
@@ -16,6 +17,8 @@ describe("EIP712StETH.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     domain = {
       name: "Liquid staked Ether 2.0",
       version: "2",

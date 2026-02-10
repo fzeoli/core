@@ -1,15 +1,11 @@
 import { expect } from "chai";
 import { ZeroHash } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Accounting__MockForAccountingOracle,
-  AccountingOracle__Harness,
-  HashConsensus__Harness,
-} from "typechain-types";
+import type { Accounting__MockForAccountingOracle, AccountingOracle__Harness, HashConsensus__Harness } from "typechain-types";
 
 import {
   AO_CONSENSUS_VERSION,
@@ -93,6 +89,8 @@ describe("AccountingOracle.sol:accessControl", () => {
   };
 
   before(async () => {
+    await connectEthers();
+
     [admin, account, member, stranger] = await ethers.getSigners();
 
     await deploy();

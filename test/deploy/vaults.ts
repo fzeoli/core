@@ -1,16 +1,9 @@
-import { ContractTransactionReceipt } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  LazyOracle__MockForVaultHub,
-  OperatorGrid__MockForVaultHub,
-  PredepositGuarantee__HarnessForFactory,
-  StakingVault__MockForVaultHub,
-  VaultFactory__MockForVaultHub,
-  VaultHub,
-} from "typechain-types";
+import type { LazyOracle__MockForVaultHub, OperatorGrid__MockForVaultHub, PredepositGuarantee__HarnessForFactory, StakingVault__MockForVaultHub, VaultFactory__MockForVaultHub, VaultHub } from "typechain-types";
 import { TierParamsStruct } from "typechain-types/contracts/0.8.25/vaults/OperatorGrid";
 
 import { certainAddress, ether, findEvents, GENESIS_FORK_VERSION, impersonate, TOTAL_BASIS_POINTS } from "lib";
@@ -51,6 +44,7 @@ async function createMockStakingVault(
   operator: HardhatEthersSigner,
   predepositGuarantee: PredepositGuarantee__HarnessForFactory,
 ): Promise<StakingVault__MockForVaultHub> {
+  await connectEthers();
   const vaultCreationTx = (await factory
     .createVault(owner, operator, predepositGuarantee)
     .then((tx) => tx.wait())) as ContractTransactionReceipt;
@@ -115,6 +109,7 @@ export async function reportVault(
 }
 
 export async function deployVaults({ deployer, admin }: VaultsConfig) {
+  await connectEthers();
   const whale = await impersonate(certainAddress("lido-vaults-whale"), ether("1000000000.0"));
 
   const predepositGuarantee = await ethers.deployContract("PredepositGuarantee__HarnessForFactory", [

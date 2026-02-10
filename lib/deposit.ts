@@ -1,5 +1,6 @@
 import { bigintToHex } from "bigint-conversion";
-import { BytesLike, getBytes, sha256, zeroPadBytes } from "ethers";
+import type { BytesLike } from "ethers";
+import { getBytes, sha256, zeroPadBytes } from "ethers";
 
 import { GENESIS_FORK_VERSION, ONE_GWEI } from "./constants";
 

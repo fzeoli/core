@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { hexlify, randomBytes, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { StakingRouter } from "typechain-types";
+import type { StakingRouter } from "typechain-types";
 
 import { certainAddress, getNextBlock, proxify, randomString } from "lib";
 
@@ -16,6 +16,10 @@ describe("StakingRouter.sol:module-management", () => {
   let user: HardhatEthersSigner;
 
   let stakingRouter: StakingRouter;
+
+  before(async () => {
+    await connectEthers();
+  });
 
   beforeEach(async () => {
     [deployer, admin, user] = await ethers.getSigners();

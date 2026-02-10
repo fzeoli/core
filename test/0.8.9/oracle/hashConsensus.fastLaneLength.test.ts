@@ -1,10 +1,11 @@
 import { expect } from "chai";
-import { Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness } from "typechain-types";
+import type { HashConsensus__Harness } from "typechain-types";
 
-import { deployHashConsensus, DeployHashConsensusParams } from "test/deploy";
+import { deployHashConsensus } from "test/deploy";
+import type { DeployHashConsensusParams } from "test/deploy";
 import { Snapshot } from "test/suite";
 
 describe("HashConsensus.sol:fastLaneLength", function () {
@@ -18,6 +19,10 @@ describe("HashConsensus.sol:fastLaneLength", function () {
     const deployed = await deployHashConsensus(await admin.getAddress(), options);
     consensus = deployed.consensus;
   };
+
+  before(async () => {
+    await connectEthers();
+  });
 
   beforeEach(async () => (originalState = await Snapshot.take()));
 

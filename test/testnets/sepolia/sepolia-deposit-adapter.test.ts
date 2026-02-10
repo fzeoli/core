@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { ISepoliaDepositContract, SepoliaDepositAdapter } from "typechain-types";
+import type { ISepoliaDepositContract, SepoliaDepositAdapter } from "typechain-types";
 
 import { ether, findEvents } from "lib";
 

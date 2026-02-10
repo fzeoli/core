@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { Signer, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { Initializable__Mock, OssifiableProxy } from "typechain-types";
+import type { Initializable__Mock, OssifiableProxy } from "typechain-types";
 
 import { Snapshot } from "test/suite";
 
@@ -16,6 +17,8 @@ describe("OssifiableProxy.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [admin, stranger] = await ethers.getSigners();
 
     currentImpl = await ethers.deployContract("Initializable__Mock");

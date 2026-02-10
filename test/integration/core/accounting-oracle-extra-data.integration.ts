@@ -1,14 +1,15 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
+
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { advanceChainTime, ether, findEventsWithInterfaces, hexToBytes, RewardDistributionState } from "lib";
-import { EXTRA_DATA_FORMAT_LIST, KeyType, prepareExtraData, setAnnualBalanceIncreaseLimit } from "lib/oracle";
-import { getProtocolContext, OracleReportParams, ProtocolContext, report } from "lib/protocol";
-import { reportWithoutExtraData, waitNextAvailableReportTime } from "lib/protocol/helpers/accounting";
-import { NOR_MODULE_ID } from "lib/protocol/helpers/staking-module";
+import { EXTRA_DATA_FORMAT_LIST, KeyType, prepareExtraData, setAnnualBalanceIncreaseLimit } from "../../../../lib/oracle.js";
+import { getProtocolContext, OracleReportParams, ProtocolContext, report } from "../../../../lib/protocol.js";
+import { reportWithoutExtraData, waitNextAvailableReportTime } from "../../../../lib/protocol/helpers/accounting.js";
+import { NOR_MODULE_ID } from "../../../../lib/protocol/helpers/staking-module.js";
 
 import { MAX_BASIS_POINTS, Snapshot } from "test/suite";
 
@@ -26,11 +27,13 @@ describe("Integration: AccountingOracle extra data", () => {
   let exitedKeys: KeyType;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     snapshot = await Snapshot.take();
 
     [stranger] = await ethers.getSigners();
-    await setBalance(stranger.address, ether("1000000"));
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(stranger.address, ether("1000000"));
 
     async function getExitedCount(nodeOperatorId: bigint): Promise<bigint> {
       const { nor } = ctx.contracts;

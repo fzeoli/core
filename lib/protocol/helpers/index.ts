@@ -12,10 +12,9 @@ export {
   getReportTimeElapsed,
   waitNextAvailableReportTime,
   handleOracleReport,
-  OracleReportParams,
-  OracleReportSubmitParams,
   report,
 } from "./accounting";
+export type { OracleReportParams, OracleReportSubmitParams } from "./accounting";
 
 export { ensureDsmGuardians } from "./dsm";
 export { ensurePredepositGuaranteeUnpaused } from "./pdg";

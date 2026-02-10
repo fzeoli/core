@@ -1,14 +1,14 @@
 // ToDo: write test for triggerFullWithdrawals
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { NodeOperatorsRegistry, StakingRouter, TriggerableWithdrawalsGateway, WithdrawalVault } from "typechain-types";
+import type { NodeOperatorsRegistry, StakingRouter, TriggerableWithdrawalsGateway, WithdrawalVault } from "typechain-types";
 
 import { ether } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { getProtocolContext, ProtocolContext } from "../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 
@@ -39,6 +39,7 @@ describe("Scenario: TriggerFullWithdrawals", () => {
   ];
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     [authorizedEntity, stranger, admin] = await ethers.getSigners();

@@ -1,10 +1,11 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Dashboard, StakingVault } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { Dashboard, StakingVault } from "typechain-types";
 
 import {
   createVaultWithDashboard,
@@ -12,8 +13,8 @@ import {
   ProtocolContext,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
-import { ether } from "lib/units";
+} from "../../../../lib/protocol.js";
+import { ether } from "../../../../lib/units.js";
 
 import { Snapshot } from "test/suite";
 
@@ -92,7 +93,8 @@ describe("Integration: Unhealthy vault", () => {
 
       // Set vault balance to 0.1 ETH
       const availableBalance = ether("0.1");
-      await setBalance(await stakingVault.getAddress(), availableBalance);
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(await stakingVault.getAddress(), availableBalance);
 
       const recordBefore = await vaultHub.vaultRecord(stakingVault);
       const obligationsBefore = await vaultHub.obligations(stakingVault);
@@ -126,7 +128,8 @@ describe("Integration: Unhealthy vault", () => {
       const { vaultHub } = ctx.contracts;
 
       // Set vault balance to 0
-      await setBalance(await stakingVault.getAddress(), 0n);
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(await stakingVault.getAddress(), 0n);
 
       await expect(vaultHub.connect(stranger).forceRebalance(stakingVault))
         .to.be.revertedWithCustomError(vaultHub, "NoFundsForForceRebalance")

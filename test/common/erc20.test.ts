@@ -1,6 +1,7 @@
 import { expect } from "chai";
-import { parseUnits } from "ethers";
-import { ExclusiveSuiteFunction, PendingSuiteFunction } from "mocha";
+import type { ExclusiveSuiteFunction, PendingSuiteFunction } from "mocha";
+
+import { parseUnits } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
@@ -168,7 +169,7 @@ export function testERC20Compliance({ tokenName, deploy, suiteFunction = describ
         // due to the stETH 1-2 stWei error margin, which is why we exceed by 3
         const transferAmount = before.holderBalance + 3n;
 
-        await expect(token.transfer(recipient, transferAmount)).to.be.reverted;
+        await expect(token.transfer(recipient, transferAmount)).to.be.revert(ethers);
       });
 
       it("Returns `true` if the transfer succeeds", async () => {

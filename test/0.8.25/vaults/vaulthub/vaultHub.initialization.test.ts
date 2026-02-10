@@ -1,13 +1,12 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { LidoLocator, OssifiableProxy, StETH__Harness, VaultHub } from "typechain-types";
+import type { LidoLocator, OssifiableProxy, StETH__Harness, VaultHub } from "typechain-types";
 
-import { ether, randomAddress } from "lib";
-import { TOTAL_BASIS_POINTS } from "lib/constants";
+import { ether, randomAddress, TOTAL_BASIS_POINTS } from "lib";
 
 import { deployLidoLocator } from "test/deploy";
 import { Snapshot, VAULTS_MAX_RELATIVE_SHARE_LIMIT_BP } from "test/suite";
@@ -28,6 +27,7 @@ describe("VaultHub.sol:initialization", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [admin, user, holder, stranger] = await ethers.getSigners();
 
     steth = await ethers.deployContract("StETH__Harness", [holder], { value: ether("10.0") });

@@ -2,8 +2,7 @@ import * as process from "node:process";
 
 import hre from "hardhat";
 
-import { log } from "lib";
-import { readNetworkState, Sk } from "lib/state-file";
+import { log, readNetworkState, Sk } from "lib";
 
 import { getMode } from "../../hardhat.helpers";
 

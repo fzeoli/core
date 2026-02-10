@@ -1,20 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  LidoLocator,
-  OperatorGrid,
-  OssifiableProxy,
-  PredepositGuarantee__HarnessForFactory,
-  StakingVault__MockForOperatorGrid,
-  StETH__MockForOperatorGrid,
-  VaultHub,
-  VaultHub__MockForOperatorGrid,
-  WstETH__Harness,
-} from "typechain-types";
+import type { LidoLocator, OperatorGrid, OssifiableProxy, PredepositGuarantee__HarnessForFactory, StakingVault__MockForOperatorGrid, StETH__MockForOperatorGrid, VaultHub, VaultHub__MockForOperatorGrid, WstETH__Harness } from "typechain-types";
 import { TierParamsStruct } from "typechain-types/contracts/0.8.25/vaults/OperatorGrid";
 
 import {
@@ -91,6 +81,7 @@ describe("OperatorGrid.sol", () => {
   };
 
   before(async () => {
+    await connectEthers();
     [deployer, vaultOwner, stranger, nodeOperator1, nodeOperator2] = await ethers.getSigners();
 
     steth = await ethers.deployContract("StETH__MockForOperatorGrid");
@@ -685,8 +676,8 @@ describe("OperatorGrid.sol", () => {
         },
       ]);
 
-      await expect(operatorGrid.connect(vaultOwner).changeTier(vault_NO1_V1, 1, 1)).not.to.be.reverted;
-      await expect(operatorGrid.connect(nodeOperator1).changeTier(vault_NO1_V2, 1, 1)).not.to.be.reverted;
+      await expect(operatorGrid.connect(vaultOwner).changeTier(vault_NO1_V1, 1, 1)).not.to.be.revert(ethers);
+      await expect(operatorGrid.connect(nodeOperator1).changeTier(vault_NO1_V2, 1, 1)).not.to.be.revert(ethers);
 
       await expect(operatorGrid.connect(stranger).changeTier(vault_NO1_V1, 1, 1)).to.be.revertedWithCustomError(
         operatorGrid,

@@ -1,10 +1,11 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Dashboard, StakingVault } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { Dashboard, StakingVault } from "typechain-types";
 
 import {
   changeTier,
@@ -15,8 +16,8 @@ import {
   setupLidoForVaults,
   setUpOperatorGrid,
   waitNextAvailableReportTime,
-} from "lib/protocol";
-import { ether } from "lib/units";
+} from "../../../../lib/protocol.js";
+import { ether } from "../../../../lib/units.js";
 
 import { Snapshot } from "test/suite";
 
@@ -113,7 +114,8 @@ describe("Integration: VaultHub", () => {
         const { vaultHub } = ctx.contracts;
 
         await reportVaultDataWithProof(ctx, stakingVault, { totalValue: 100n, cumulativeLidoFees: 200n });
-        await setBalance(await stakingVault.getAddress(), ether("1.5"));
+        const helpers = await connectNetworkHelpers();
+        await helpers.setBalance(await stakingVault.getAddress(), ether("1.5"));
 
         await vaultHub.connect(await ctx.getSigner("agent")).grantRole(await vaultHub.VAULT_MASTER_ROLE(), dao);
 

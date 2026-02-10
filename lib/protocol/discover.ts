@@ -1,16 +1,11 @@
 import hre from "hardhat";
 
-import {
-  AccountingOracle,
-  IStakingModule,
-  Lido,
-  LidoLocator,
-  NodeOperatorsRegistry,
-  StakingRouter,
-  WithdrawalQueueERC721,
-} from "typechain-types";
+import type { AccountingOracle, IStakingModule, Lido, LidoLocator, NodeOperatorsRegistry, StakingRouter, WithdrawalQueueERC721 } from "typechain-types";
 
 import { batch, log } from "lib";
+import { getEthers } from "../hardhat-connection.js";
+
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
 
 import { getNetworkConfig, ProtocolNetworkConfig } from "./networks";
 import {
@@ -63,7 +58,8 @@ const getDiscoveryConfig = async () => {
  * Load contract by name and address.
  */
 const loadContract = async <Name extends ContractName>(name: Name, address: string) => {
-  const contract = (await hre.ethers.getContractAt(name, address)) as unknown as LoadedContract<ContractType<Name>>;
+  const ethers = await getEthers();
+  const contract = (await ethers.getContractAt(name, address)) as unknown as LoadedContract<ContractType<Name>>;
   contract.address = address;
   return contract;
 };

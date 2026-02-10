@@ -1,10 +1,11 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Dashboard, LazyOracle, StakingVault, VaultHub } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { Dashboard, LazyOracle, StakingVault, VaultHub } from "typechain-types";
 
 import { days, ether } from "lib";
 import {
@@ -13,7 +14,7 @@ import {
   ProtocolContext,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -35,6 +36,7 @@ describe("Integration: Vault hub beacon deposits pause flows", () => {
   let redemptionMaster: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     originalSnapshot = await Snapshot.take();
@@ -129,7 +131,8 @@ describe("Integration: Vault hub beacon deposits pause flows", () => {
       await dashboard.fund({ value: ether("1") });
       await dashboard.mintStETH(agentSigner, ether("1"));
 
-      await setBalance(await stakingVault.getAddress(), ether("1") - 1n); // simulate lower than redemption balance
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(await stakingVault.getAddress(), ether("1") - 1n); // simulate lower than redemption balance
 
       // +1n to make sure to have >= 1 ether to pause the vault beacon deposits
       await expect(vaultHub.connect(redemptionMaster).setLiabilitySharesTarget(stakingVaultAddress, 0n)).to.emit(
@@ -148,7 +151,8 @@ describe("Integration: Vault hub beacon deposits pause flows", () => {
       await dashboard.fund({ value: ether("1") });
       await dashboard.mintStETH(agentSigner, ether("1"));
 
-      await setBalance(await stakingVault.getAddress(), ether("1") - 1n); // simulate lower than redemption balance
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(await stakingVault.getAddress(), ether("1") - 1n); // simulate lower than redemption balance
 
       // +1n to make sure to have >= 1 ether to pause the vault beacon deposits
       await expect(vaultHub.connect(redemptionMaster).setLiabilitySharesTarget(stakingVaultAddress, 0n)).to.emit(
@@ -195,7 +199,8 @@ describe("Integration: Vault hub beacon deposits pause flows", () => {
       await dashboard.fund({ value: ether("1") });
       await dashboard.mintStETH(agentSigner, ether("1"));
 
-      await setBalance(await stakingVault.getAddress(), ether("1") - 1n); // simulate lower than redemption balance
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(await stakingVault.getAddress(), ether("1") - 1n); // simulate lower than redemption balance
 
       // +1n to make sure to have >= 1 ether to pause the vault beacon deposits
       await expect(vaultHub.connect(redemptionMaster).setLiabilitySharesTarget(stakingVaultAddress, 0n)).to.emit(

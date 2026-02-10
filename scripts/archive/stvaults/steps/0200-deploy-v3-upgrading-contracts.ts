@@ -3,9 +3,9 @@ import { readUpgradeParameters } from "scripts/utils/upgrade";
 
 import { IAragonKernel, IOssifiableProxy, OssifiableProxy__factory } from "typechain-types";
 
-import { loadContract } from "lib/contract";
-import { deployWithoutProxy } from "lib/deploy";
-import { getAddress, readNetworkState, Sk } from "lib/state-file";
+import { loadContract } from "../../../../../lib/contract.js";
+import { deployWithoutProxy } from "../../../../../lib/deploy.js";
+import { getAddress, readNetworkState, Sk } from "../../../../../lib/state-file.js";
 
 export async function main() {
   const deployerSigner = await ethers.provider.getSigner();

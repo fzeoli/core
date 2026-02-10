@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { HashConsensus } from "typechain-types";
+import type { HashConsensus } from "typechain-types";
 
 import { ether, impersonate } from "lib";
 import {
@@ -14,7 +14,7 @@ import {
   ProtocolContext,
   report,
   waitNextAvailableReportTime,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot, ZERO_HASH } from "test/suite";
 
@@ -30,6 +30,7 @@ describe("Hash consensus negative scenarios", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     hashConsensus = ctx.contracts.hashConsensus;
     [stranger] = await ethers.getSigners();

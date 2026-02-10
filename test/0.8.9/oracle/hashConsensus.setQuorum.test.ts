@@ -1,12 +1,14 @@
 import { expect } from "chai";
-import { MaxUint256, Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { MaxUint256 } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus, ReportProcessor__Mock } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION, findEventsWithInterfaces } from "lib";
 
-import { deployHashConsensus, DeployHashConsensusParams, HASH_1, ZERO_HASH } from "test/deploy";
+import { deployHashConsensus, HASH_1, ZERO_HASH } from "test/deploy";
+import type { DeployHashConsensusParams } from "test/deploy";
 import { Snapshot } from "test/suite";
 
 describe("HashConsensus.sol:setQuorum", function () {
@@ -16,6 +18,8 @@ describe("HashConsensus.sol:setQuorum", function () {
   let member3: Signer;
 
   before(async () => {
+    await connectEthers();
+
     [admin, member1, member2, member3] = await ethers.getSigners();
   });
 

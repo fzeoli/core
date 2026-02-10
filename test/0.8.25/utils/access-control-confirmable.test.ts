@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { AccessControlConfirmable__Harness } from "typechain-types";
+import type { AccessControlConfirmable__Harness } from "typechain-types";
 
 import { advanceChainTime, days, getNextBlockTimestamp, hours } from "lib";
 
@@ -15,6 +15,7 @@ describe("AccessControlConfirmable.sol", () => {
   let stranger: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
     [admin, stranger, role1Member, role2Member] = await ethers.getSigners();
 
     harness = await ethers.deployContract("AccessControlConfirmable__Harness", [admin], admin);

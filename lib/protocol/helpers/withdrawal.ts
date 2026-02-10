@@ -1,7 +1,6 @@
 import { ZeroAddress } from "ethers";
 
-import { certainAddress, ether, impersonate, log } from "lib";
-import { LIMITER_PRECISION_BASE } from "lib/constants";
+import { certainAddress, ether, impersonate, log, LIMITER_PRECISION_BASE } from "lib";
 
 import { ProtocolContext } from "../types";
 

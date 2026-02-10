@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, LazyOracle, StakingVault, VaultHub } from "typechain-types";
+import type { Dashboard, LazyOracle, StakingVault, VaultHub } from "typechain-types";
 
 import { advanceChainTime, days, ether, getCurrentBlockTimestamp, impersonate, randomAddress } from "lib";
 import {
@@ -13,8 +13,8 @@ import {
   report,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
-import { calculateLockedValue, createVaultsReportTree, VaultReportItem } from "lib/protocol/helpers/vaults";
+} from "../../../../lib/protocol.js";
+import { calculateLockedValue, createVaultsReportTree, VaultReportItem } from "../../../../lib/protocol/helpers/vaults.js";
 
 import { Snapshot } from "test/suite";
 
@@ -33,6 +33,7 @@ describe("Integration: LazyOracle", () => {
   let stranger: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 

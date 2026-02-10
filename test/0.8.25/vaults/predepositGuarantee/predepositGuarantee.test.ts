@@ -1,17 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  EthRejector,
-  LidoLocator,
-  OssifiableProxy,
-  PredepositGuarantee,
-  SSZMerkleTree,
-  StakingVault__MockForPDG,
-} from "typechain-types";
+import type { EthRejector, LidoLocator, OssifiableProxy, PredepositGuarantee, SSZMerkleTree, StakingVault__MockForPDG } from "typechain-types";
 import { IPredepositGuarantee } from "typechain-types/contracts/0.8.25/vaults/interfaces/IPredepositGuarantee";
 
 import {
@@ -54,6 +47,7 @@ describe("PredepositGuarantee.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, admin, vaultOwner, vaultOperator, vaultOperatorGuarantor, pauser, stranger] = await ethers.getSigners();
 
     // local merkle tree with 1st validator
@@ -877,7 +871,7 @@ describe("PredepositGuarantee.sol", () => {
             },
             wc,
           ),
-        ).to.be.reverted;
+        ).to.be.revert(ethers);
       });
 
       it("should not revert on valid proof", async () => {
@@ -902,7 +896,7 @@ describe("PredepositGuarantee.sol", () => {
           slot: beaconHeader.slot,
         };
 
-        await expect(pdg.validatePubKeyWCProof(witness, wc)).not.to.be.reverted;
+        await expect(pdg.validatePubKeyWCProof(witness, wc)).not.to.be.revert(ethers);
       });
     });
 
@@ -920,7 +914,7 @@ describe("PredepositGuarantee.sol", () => {
           },
         };
 
-        await expect(pdg.verifyDepositMessage(deposit, invalidDepositY, wc)).to.be.reverted;
+        await expect(pdg.verifyDepositMessage(deposit, invalidDepositY, wc)).to.be.revert(ethers);
       });
 
       it("should not revert on valid signature", async () => {
@@ -928,7 +922,7 @@ describe("PredepositGuarantee.sol", () => {
         const validator = generateValidator(wc);
         const { deposit, depositY } = await generatePredeposit(validator);
 
-        await expect(pdg.verifyDepositMessage(deposit, depositY, wc)).not.to.be.reverted;
+        await expect(pdg.verifyDepositMessage(deposit, depositY, wc)).not.to.be.revert(ethers);
       });
     });
 
