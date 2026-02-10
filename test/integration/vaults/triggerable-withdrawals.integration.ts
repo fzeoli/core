@@ -1,13 +1,13 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, StakingVault, VaultHub } from "typechain-types";
+import type { Dashboard, StakingVault, VaultHub } from "typechain-types";
 
 import { impersonate, randomAddress } from "lib";
-import { createVaultWithDashboard, getProtocolContext, ProtocolContext, setupLidoForVaults } from "lib/protocol";
-import { ether } from "lib/units";
+import { createVaultWithDashboard, getProtocolContext, ProtocolContext, setupLidoForVaults } from "../../../../lib/protocol.js";
+import { ether } from "../../../../lib/units.js";
 
 import { Snapshot } from "test/suite";
 

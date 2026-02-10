@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { task } from "hardhat/config";
+import type { HardhatRuntimeEnvironment } from "hardhat/types";
 
 const SKIP_NAMES_REGEX = /(^@|Mock|Harness|deposit_contract|build-info|^test)/;
 
@@ -55,7 +56,7 @@ const PAIRS_TO_SKIP: {
   },
 ];
 
-task("check-interfaces").setAction(async (_, hre) => {
+task("check-interfaces").setAction(async (_, hre: HardhatRuntimeEnvironment) => {
   const mismatchedInterfaces: {
     interfaceFqn: string;
     contractFqn: string;
@@ -199,8 +200,6 @@ task("check-interfaces").setAction(async (_, hre) => {
       const correspondingContractFqn = findCorrespondingContract(interfaceName);
 
       if (!correspondingContractFqn) {
-        // console.log(`•  skipping '${interfaceFqn}' - no corresponding contract found`);
-        // TODO: restore this log
         continue;
       }
 
@@ -349,11 +348,7 @@ task("check-interfaces").setAction(async (_, hre) => {
         const missingInContract = missingInContractBySignature;
         const missingInInterface = missingInInterfaceBySignature;
 
-        // // Determine if full match is expected (interface name matches contract name)
-        // const [, contractFileName, contractName] = correspondingContractFqn.match(/([^/]+)\.sol:(.+)$/) || [];
-        // const isFullMatchExpected = contractFileName === contractName;
         const isFullMatchExpected = false;
-        // TODO: full match mode is yet disabled
 
         // Check for any type of mismatch: missing functions or parameter name mismatches
         const hasMismatch = missingInContract.length > 0 || parameterNameMismatches.length > 0;

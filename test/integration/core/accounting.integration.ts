@@ -1,12 +1,13 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, LogDescription, TransactionResponse, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt, TransactionResponse } from "ethers";
+import { LogDescription, ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { ether, impersonate, ONE_GWEI, updateBalance } from "lib";
-import { LIMITER_PRECISION_BASE } from "lib/constants";
-import { getProtocolContext, getReportTimeElapsed, ProtocolContext, removeStakingLimit, report } from "lib/protocol";
+import { LIMITER_PRECISION_BASE } from "../../../../lib/constants.js";
+import { getProtocolContext, getReportTimeElapsed, ProtocolContext, removeStakingLimit, report } from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 import { MAX_BASIS_POINTS, ONE_DAY, SHARE_RATE_PRECISION } from "test/suite/constants";
@@ -18,6 +19,7 @@ describe("Integration: Accounting", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     snapshot = await Snapshot.take();
 
@@ -628,8 +630,9 @@ describe("Integration: Accounting", () => {
     const excess = limit / 2n; // 2nd report will take two halves of the excess of the limit size
     const limitWithExcess = limit + excess;
 
-    await setBalance(withdrawalVault.address, limitWithExcess);
-    await setBalance(elRewardsVault.address, limitWithExcess);
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(withdrawalVault.address, limitWithExcess);
+    await helpers.setBalance(elRewardsVault.address, limitWithExcess);
 
     const beforeState = await readState();
 

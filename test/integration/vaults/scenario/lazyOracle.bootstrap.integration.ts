@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
@@ -9,7 +9,7 @@ import {
   ProtocolContext,
   report,
   reportVaultDataWithProof,
-} from "lib/protocol";
+} from "../../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

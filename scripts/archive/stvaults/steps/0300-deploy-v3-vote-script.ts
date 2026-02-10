@@ -1,8 +1,8 @@
 import { ethers } from "hardhat";
 import { readUpgradeParameters } from "scripts/utils/upgrade";
 
-import { deployWithoutProxy } from "lib/deploy";
-import { readNetworkState, Sk } from "lib/state-file";
+import { deployWithoutProxy } from "../../../../../lib/deploy.js";
+import { readNetworkState, Sk } from "../../../../../lib/state-file.js";
 
 export async function main() {
   const deployerSigner = await ethers.provider.getSigner();

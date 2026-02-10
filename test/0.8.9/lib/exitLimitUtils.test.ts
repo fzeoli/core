@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { ExitLimitUtils__Harness, ExitLimitUtilsStorage__Harness } from "typechain-types";
+import type { ExitLimitUtils__Harness, ExitLimitUtilsStorage__Harness } from "typechain-types";
 
 interface ExitRequestLimitData {
   maxExitRequestsLimit: bigint;
@@ -16,6 +16,8 @@ describe("ExitLimitUtils.sol", () => {
   let exitLimit: ExitLimitUtils__Harness;
 
   before(async () => {
+    await connectEthers();
+
     exitLimitStorage = await ethers.deployContract("ExitLimitUtilsStorage__Harness");
     exitLimit = await ethers.deployContract("ExitLimitUtils__Harness");
   });

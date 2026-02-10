@@ -1,10 +1,10 @@
 import { expect } from "chai";
-import { ContractTransactionResponse } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionResponse } from "ethers";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { StakingRouter_Mock, ValidatorExitDelayVerifier, ValidatorsExitBusOracle_Mock } from "typechain-types";
-import { LidoLocator } from "typechain-types";
-import { ValidatorExitDelayVerifier__Harness } from "typechain-types/test/0.8.25/contracts/ValidatorExitDelayVerifier__Harness";
+import type { StakingRouter_Mock, ValidatorExitDelayVerifier, ValidatorsExitBusOracle_Mock } from "typechain-types";
+import type { LidoLocator } from "typechain-types";
+import type { ValidatorExitDelayVerifier__Harness } from "typechain-types/test/0.8.25/contracts/ValidatorExitDelayVerifier__Harness";
 
 import { updateBeaconBlockRoot } from "lib";
 
@@ -13,12 +13,12 @@ import { Snapshot } from "test/suite";
 
 import {
   encodeExitRequestsDataListWithFormat,
-  ExitRequest,
   findStakingRouterMockEvents,
   toHistoricalHeaderWitness,
   toProvableBeaconBlockHeader,
   toValidatorWitness,
 } from "./validatorExitDelayVerifierHelpers";
+import type { ExitRequest } from "./validatorExitDelayVerifierHelpers";
 import { ACTIVE_VALIDATOR_PROOF } from "./validatorState";
 
 const EMPTY_REPORT = { data: "0x", dataFormat: 1n };
@@ -60,6 +60,7 @@ describe("ValidatorExitDelayVerifier.sol", () => {
     let validatorExitDelayVerifier: ValidatorExitDelayVerifier;
 
     before(async () => {
+      await connectEthers();
       validatorExitDelayVerifier = await ethers.deployContract("ValidatorExitDelayVerifier", [
         LIDO_LOCATOR,
         {
@@ -633,7 +634,7 @@ describe("ValidatorExitDelayVerifier.sol", () => {
           [badWitness],
           encodedExitRequests,
         ),
-      ).to.be.reverted;
+      ).to.be.revert(ethers);
 
       await expect(
         validatorExitDelayVerifier.verifyHistoricalValidatorExitDelay(
@@ -642,7 +643,7 @@ describe("ValidatorExitDelayVerifier.sol", () => {
           [badWitness],
           encodedExitRequests,
         ),
-      ).to.be.reverted;
+      ).to.be.revert(ethers);
     });
 
     it("reverts with 'RequestsNotDelivered' if exit request index is not in delivery history", async () => {
@@ -699,7 +700,7 @@ describe("ValidatorExitDelayVerifier.sol", () => {
           [toValidatorWitness(ACTIVE_VALIDATOR_PROOF, 1)],
           EMPTY_REPORT,
         ),
-      ).to.be.reverted;
+      ).to.be.revert(ethers);
     });
 
     it("reverts if the validatorProof in the witness is corrupted", async () => {
@@ -740,7 +741,7 @@ describe("ValidatorExitDelayVerifier.sol", () => {
           [badWitness],
           encodedExitRequests,
         ),
-      ).to.be.reverted;
+      ).to.be.revert(ethers);
     });
   });
 });

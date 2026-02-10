@@ -1,0 +1,9 @@
+contracts/=contracts/
+test/=test/
+lib/=lib/
+@aragon/=node_modules/@aragon/
+@openzeppelin/=node_modules/@openzeppelin/
+@openzeppelin/contracts-v4.4/=node_modules/@openzeppelin/contracts-v4.4/
+@openzeppelin/contracts-v5.2/=node_modules/@openzeppelin/contracts-v5.2/
+openzeppelin-solidity/=node_modules/openzeppelin-solidity/
+forge-std/=foundry/lib/forge-std/src/

@@ -3,13 +3,13 @@ import { ethers } from "hardhat";
 
 import { DAOFactory, ENS } from "typechain-types";
 
-import { loadContract, LoadedContract } from "lib/contract";
-import { deployImplementation, deployWithoutProxy, makeTx } from "lib/deploy";
-import { assignENSName } from "lib/ens";
-import { findEvents } from "lib/event";
-import { streccak } from "lib/keccak";
-import { cy, log, mg, yl } from "lib/log";
-import { readNetworkState, Sk, updateObjectInState } from "lib/state-file";
+import { loadContract, LoadedContract } from "../../../../lib/contract.js";
+import { deployImplementation, deployWithoutProxy, makeTx } from "../../../../lib/deploy.js";
+import { assignENSName } from "../../../../lib/ens.js";
+import { findEvents } from "../../../../lib/event.js";
+import { streccak } from "../../../../lib/keccak.js";
+import { cy, log, mg, yl } from "../../../../lib/log.js";
+import { readNetworkState, Sk, updateObjectInState } from "../../../../lib/state-file.js";
 
 async function deployAPM(
   owner: string,

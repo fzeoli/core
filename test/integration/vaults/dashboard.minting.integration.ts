@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, StakingVault } from "typechain-types";
+import type { Dashboard, StakingVault } from "typechain-types";
 
 import {
   calculateLockedValue,
@@ -12,8 +12,8 @@ import {
   ProtocolContext,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
-import { ether } from "lib/units";
+} from "../../../../lib/protocol.js";
+import { ether } from "../../../../lib/units.js";
 
 import { Snapshot } from "test/suite";
 
@@ -28,6 +28,7 @@ describe("Integration: Dashboard ", () => {
   let dashboard: Dashboard;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 

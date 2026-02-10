@@ -1,12 +1,12 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 import { impersonate } from "lib";
-import { createVaultWithDashboard, getProtocolContext, ProtocolContext, setupLidoForVaults } from "lib/protocol";
-import { ensureExactShareRate, reportVaultDataWithProof } from "lib/protocol/helpers";
-import { ether } from "lib/units";
+import { createVaultWithDashboard, getProtocolContext, ProtocolContext, setupLidoForVaults } from "../../../../lib/protocol.js";
+import { ensureExactShareRate, reportVaultDataWithProof } from "../../../../lib/protocol/helpers.js";
+import { ether } from "../../../../lib/units.js";
 
 import { SHARE_RATE_PRECISION, Snapshot } from "test/suite";
 

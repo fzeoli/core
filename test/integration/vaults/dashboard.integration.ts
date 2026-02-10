@@ -1,11 +1,11 @@
 import { expect } from "chai";
 import { hexlify, MaxUint256, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { SecretKey } from "@chainsafe/blst";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, Lido, PredepositGuarantee, SSZBLSHelpers, StakingVault, VaultHub, WstETH } from "typechain-types";
+import type { Dashboard, Lido, PredepositGuarantee, SSZBLSHelpers, StakingVault, VaultHub, WstETH } from "typechain-types";
 
 import {
   advanceChainTime,
@@ -32,7 +32,7 @@ import {
   reportVaultDataWithProof,
   setupLidoForVaults,
   VaultRoles,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

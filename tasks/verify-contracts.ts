@@ -2,9 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { task } from "hardhat/config";
-import { HardhatRuntimeEnvironment, TaskArguments } from "hardhat/types";
+import { ArgumentType } from "hardhat/types/arguments";
+import type { HardhatRuntimeEnvironment } from "hardhat/types";
 
-import { cy, log, yl } from "lib/log";
+import { cy, log, yl } from "../lib/log.js";
 
 type DeployedContract = {
   contract: string;
@@ -29,12 +30,25 @@ type NetworkState = {
   [key: string]: Contract | string | number;
 };
 
+interface VerifyTaskArgs {
+  file?: string;
+  only?: string;
+}
+
 const errors = [] as string[];
 
 task("verify:deployed", "Verifies deployed contracts based on state file")
-  .addOptionalParam("file", "Path to network state file")
-  .addOptionalParam("only", "Comma-separated list of paths to contracts to verify")
-  .setAction(async (taskArgs: TaskArguments, hre: HardhatRuntimeEnvironment) => {
+  .addOption({
+    name: "file",
+    description: "Path to network state file",
+    type: ArgumentType.STRING_WITHOUT_DEFAULT,
+  })
+  .addOption({
+    name: "only",
+    description: "Comma-separated list of paths to contracts to verify",
+    type: ArgumentType.STRING_WITHOUT_DEFAULT,
+  })
+  .setAction(async (taskArgs: VerifyTaskArgs, hre: HardhatRuntimeEnvironment) => {
     try {
       const network = hre.network.name;
       log("Verifying contracts for network:", network);

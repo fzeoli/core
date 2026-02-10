@@ -1,17 +1,12 @@
 import { expect } from "chai";
 import { keccak256 } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setStorageAt } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  DepositContract__MockForBeaconChainDepositor,
-  PinnedBeaconProxy,
-  StakingVault,
-  StakingVault__HarnessForTestUpgrade,
-  UpgradeableBeacon,
-} from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { DepositContract__MockForBeaconChainDepositor, PinnedBeaconProxy, StakingVault, StakingVault__HarnessForTestUpgrade, UpgradeableBeacon__Harness } from "typechain-types";
 
 import { randomAddress } from "lib";
 
@@ -24,13 +19,14 @@ describe("PinnedBeaconProxy.sol", () => {
   let admin: HardhatEthersSigner;
 
   let depositContract: DepositContract__MockForBeaconChainDepositor;
-  let beacon: UpgradeableBeacon;
+  let beacon: UpgradeableBeacon__Harness;
   let implOld: StakingVault;
   let implNew: StakingVault__HarnessForTestUpgrade;
   let pinnedBeaconProxy: PinnedBeaconProxy;
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, admin] = await ethers.getSigners();
 
     // Deploy mock deposit contract
@@ -43,7 +39,7 @@ describe("PinnedBeaconProxy.sol", () => {
     });
 
     // Deploy beacon with initial implementation
-    beacon = await ethers.deployContract("UpgradeableBeacon", [implOld, admin]);
+    beacon = await ethers.deployContract("UpgradeableBeacon__Harness", [implOld, admin]);
 
     // Deploy PinnedBeaconProxy
     pinnedBeaconProxy = await ethers.deployContract("PinnedBeaconProxy", [beacon, "0x"]);
@@ -54,7 +50,7 @@ describe("PinnedBeaconProxy.sol", () => {
   afterEach(async () => await Snapshot.restore(originalState));
 
   async function ossify(proxy: PinnedBeaconProxy, pin: string) {
-    await setStorageAt(await proxy.getAddress(), PINNED_BEACON_STORAGE_SLOT, pin);
+    await (await connectNetworkHelpers()).setStorageAt(await proxy.getAddress(), PINNED_BEACON_STORAGE_SLOT, pin);
   }
 
   async function resetOssify(proxy: PinnedBeaconProxy) {
@@ -70,7 +66,7 @@ describe("PinnedBeaconProxy.sol", () => {
     });
 
     it("should return different codehash for different beacon", async () => {
-      const beacon2 = await ethers.deployContract("UpgradeableBeacon", [implNew, admin]);
+      const beacon2 = await ethers.deployContract("UpgradeableBeacon__Harness", [implNew, admin]);
       const proxy2 = await ethers.deployContract("PinnedBeaconProxy", [beacon2, "0x"]);
       await proxy2.waitForDeployment();
 

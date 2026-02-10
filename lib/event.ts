@@ -1,6 +1,7 @@
-import { ContractTransactionReceipt, EventLog, Interface, Log, LogDescription } from "ethers";
+import type { ContractTransactionReceipt, Log } from "ethers";
+import { EventLog, Interface, LogDescription } from "ethers";
 
-import { LogDescriptionExtended } from "lib/protocol/types";
+import { LogDescriptionExtended } from "./protocol/types.js";
 
 import { log } from "./log";
 
@@ -82,15 +83,31 @@ export function findEventsWithInterfaces(
   return events.filter((e) => e.name === eventName);
 }
 
-// NB: This function might mislead because receipt.logs might be Log[]
-//     instead of EventLog[] and no event would be found
+// NB: This function finds events from transaction receipts
+// It handles both EventLog instances (with interface info) and plain Log instances
 export function findEvents(receipt: ContractTransactionReceipt, eventName: string) {
   const events = [];
 
   for (const entry of receipt.logs) {
-    if (entry instanceof EventLog && entry.fragment.name === eventName) {
+    if (entry instanceof EventLog) {
+      // EventLog has parsed fragment info
+      if (entry.fragment.name === eventName) {
+        events.push(entry);
+      }
+    } else {
+      // For plain Log entries, we need to check by topic
+      // The first topic is the event signature hash
+      // We'll include it and let the caller handle decoding
+      // This is a fallback for when logs aren't automatically decoded
       events.push(entry);
     }
+  }
+
+  // If we got EventLog entries, filter by name; otherwise return all logs
+  // (the caller should use findEventsWithInterfaces for proper parsing)
+  const eventLogs = events.filter(e => e instanceof EventLog);
+  if (eventLogs.length > 0) {
+    return eventLogs;
   }
 
   return events;

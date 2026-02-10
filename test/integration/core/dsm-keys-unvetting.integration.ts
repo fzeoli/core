@@ -1,20 +1,21 @@
 import { expect } from "chai";
 import { ZeroHash } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { time } from "@nomicfoundation/hardhat-network-helpers";
 
-import { DepositSecurityModule } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { DepositSecurityModule } from "typechain-types";
 
 import { BigIntMath, certainAddress, DSMUnvetMessage, ether, findEventsWithInterfaces, impersonate } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
-import { setSingleGuardian } from "lib/protocol/helpers/dsm";
+import { getProtocolContext, ProtocolContext } from "../../../../lib/protocol.js";
+import { setSingleGuardian } from "../../../../lib/protocol/helpers/dsm.js";
 import {
   norSdvtAddNodeOperator,
   norSdvtAddOperatorKeys,
   norSdvtSetOperatorStakingLimit,
-} from "lib/protocol/helpers/nor-sdvt";
+} from "../../../../lib/protocol/helpers/nor-sdvt.js";
 
 import { Snapshot } from "test/suite";
 
@@ -30,6 +31,7 @@ describe("Integration: DSM keys unvetting", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     dsm = ctx.contracts.depositSecurityModule;
 
@@ -67,7 +69,8 @@ describe("Integration: DSM keys unvetting", () => {
   it("Should revert when stranger tries to unvet keys without valid guardian signature", async () => {
     const stakingModuleId = 1;
     const operatorId = 0n;
-    const blockNumber = await time.latestBlock();
+    const helpers = await connectNetworkHelpers();
+    const blockNumber = await helpers.time.latestBlock();
     const blockHash = (await ethers.provider.getBlock(blockNumber))!.hash!;
     const nonce = await ctx.contracts.stakingRouter.getStakingModuleNonce(stakingModuleId);
 
@@ -116,7 +119,8 @@ describe("Integration: DSM keys unvetting", () => {
     // Prepare unvet parameters
     const stakingModuleId = 1;
     const operatorId = 0n;
-    const blockNumber = await time.latestBlock();
+    const helpers = await connectNetworkHelpers();
+    const blockNumber = await helpers.time.latestBlock();
     const blockHash = (await ethers.provider.getBlock(blockNumber))!.hash!;
     // Get node operator state before unvetting
     // eslint-disable-next-line prefer-const
@@ -212,7 +216,8 @@ describe("Integration: DSM keys unvetting", () => {
     // Prepare unvet parameters
     const stakingModuleId = 1;
     const vettedSigningKeysCount = totalVettedValidators - 3n;
-    const blockNumber = await time.latestBlock();
+    const helpers = await connectNetworkHelpers();
+    const blockNumber = await helpers.time.latestBlock();
     const blockHash = (await ethers.provider.getBlock(blockNumber))!.hash!;
     const nonce = await stakingRouter.getStakingModuleNonce(stakingModuleId);
 
@@ -266,7 +271,8 @@ describe("Integration: DSM keys unvetting", () => {
     });
 
     // Prepare unvet parameters
-    const blockNumber = await time.latestBlock();
+    const helpers = await connectNetworkHelpers();
+    const blockNumber = await helpers.time.latestBlock();
     const blockHash = (await ethers.provider.getBlock(blockNumber))!.hash!;
     const nonce = await ctx.contracts.stakingRouter.getStakingModuleNonce(stakingModuleId);
 

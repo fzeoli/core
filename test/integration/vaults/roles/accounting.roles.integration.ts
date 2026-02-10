@@ -1,13 +1,13 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { beforeEach } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Accounting } from "typechain-types";
+import type { Accounting } from "typechain-types";
 
 import { ether, impersonate } from "lib";
-import { getProtocolContext, ProtocolContext, setupLidoForVaults } from "lib/protocol";
+import { getProtocolContext, ProtocolContext, setupLidoForVaults } from "../../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

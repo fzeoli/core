@@ -1,25 +1,14 @@
 import { expect } from "chai";
-import {
-  ContractMethodArgs,
-  ContractTransactionReceipt,
-  ContractTransactionResponse,
-  hexlify,
-  Interface,
-} from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt, ContractTransactionResponse } from "ethers";
+import { ContractMethodArgs, hexlify, Interface } from "ethers";
+import { getEthers } from "../../hardhat-connection.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 
-import {
-  Dashboard,
-  IStakingVault,
-  Permissions,
-  PinnedBeaconProxy,
-  PredepositGuarantee,
-  StakingVault,
-  VaultFactory,
-} from "typechain-types";
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
+
+import type { Dashboard, IStakingVault, Permissions, PinnedBeaconProxy, PredepositGuarantee, StakingVault, VaultFactory } from "typechain-types";
 import { BLS12_381 } from "typechain-types/contracts/0.8.25/vaults/predeposit_guarantee/PredepositGuarantee";
 
 import {
@@ -126,6 +115,7 @@ export async function createVaultWithDashboard(
   const adminAddress = createDashboardEvents[0].args!.admin;
   expect(adminAddress).to.equal(owner.address);
 
+  const ethers = await getEthers();
   const stakingVault = await ethers.getContractAt("StakingVault", vaultAddress);
   const dashboard = await ethers.getContractAt("Dashboard", dashboardAddress);
   const proxy = (await ethers.getContractAt("PinnedBeaconProxy", vaultAddress)) as PinnedBeaconProxy;
@@ -161,6 +151,7 @@ export async function autofillRoles(
   dashboard: Dashboard,
   nodeOperatorManager: HardhatEthersSigner,
 ): Promise<VaultRoles> {
+  const ethers = await getEthers();
   const roleMethodMap: VaultRoleMethods = getRoleMethods(dashboard);
 
   const roleIds = await Promise.all(Object.values(roleMethodMap));
@@ -400,6 +391,7 @@ export async function createVaultProxy(
   confirmExpiry: bigint = days(7n),
   roleAssignments: Permissions.RoleAssignmentStruct[] = [],
 ): Promise<CreateVaultResponse> {
+  const ethers = await getEthers();
   const tx = await vaultFactory
     .connect(caller)
     .createVaultWithDashboard(
@@ -449,6 +441,7 @@ export async function createVaultProxyWithoutConnectingToVaultHub(
   confirmExpiry: bigint = days(7n),
   roleAssignments: Permissions.RoleAssignmentStruct[] = [],
 ): Promise<CreateVaultResponse> {
+  const ethers = await getEthers();
   const tx = await vaultFactory
     .connect(caller)
     .createVaultWithDashboardWithoutConnectingToVaultHub(

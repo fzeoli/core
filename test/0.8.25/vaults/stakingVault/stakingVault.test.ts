@@ -1,18 +1,13 @@
 import { expect } from "chai";
 import { toChecksumAddress } from "ethereumjs-util";
-import { ContractTransactionReceipt, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  DepositContract__MockForStakingVault,
-  EIP7002WithdrawalRequest__Mock,
-  EthRejector,
-  StakingVault,
-  StakingVault__factory,
-  WETH9__MockForVault,
-} from "typechain-types";
+import type { DepositContract__MockForStakingVault, EIP7002WithdrawalRequest__Mock, EthRejector, StakingVault, WETH9__MockForVault } from "typechain-types";
+import { StakingVault__factory } from "typechain-types";
 
 import {
   certainAddress,
@@ -55,6 +50,7 @@ describe("StakingVault.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, vaultOwner, operator, depositor, stranger] = await ethers.getSigners();
     depositContract = await ethers.deployContract("DepositContract__MockForStakingVault");
 

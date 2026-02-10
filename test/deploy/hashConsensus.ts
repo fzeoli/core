@@ -1,6 +1,6 @@
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { ReportProcessor__Mock } from "typechain-types";
+import type { ReportProcessor__Mock } from "typechain-types";
 
 import {
   BASE_CONSENSUS_VERSION,
@@ -34,6 +34,7 @@ export async function deployHashConsensus(
     initialEpoch = INITIAL_EPOCH,
   }: DeployHashConsensusParams = {},
 ) {
+  await connectEthers();
   if (!reportProcessor) {
     reportProcessor = await ethers.deployContract("ReportProcessor__Mock", [BASE_CONSENSUS_VERSION]);
   }

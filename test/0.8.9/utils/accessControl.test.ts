@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { AccessControl__Harness } from "typechain-types";
+import type { AccessControl__Harness } from "typechain-types";
 
 import {
   DEFAULT_ADMIN_ROLE,
@@ -27,6 +27,8 @@ describe("AccessControl.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [owner, stranger] = await ethers.getSigners();
 
     contract = await ethers.deployContract("AccessControl__Harness");

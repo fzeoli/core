@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { WithdrawalsManagerStub } from "typechain-types";
+import type { WithdrawalsManagerStub } from "typechain-types";
 
 import { ether } from "lib";
 
@@ -14,6 +14,8 @@ describe("WithdrawalsManagerProxy.sol:stub", () => {
   let stub: WithdrawalsManagerStub;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, sender] = await ethers.getSigners();
 
     stub = await ethers.deployContract("WithdrawalsManagerStub", deployer);

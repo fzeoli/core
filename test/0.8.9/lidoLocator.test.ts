@@ -1,8 +1,8 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { LidoLocator } from "typechain-types";
+import type { LidoLocator } from "typechain-types";
 
 import { randomAddress } from "lib";
 
@@ -53,6 +53,8 @@ describe("LidoLocator.sol", () => {
   let locator: LidoLocator;
 
   before(async () => {
+    await connectEthers();
+
     locator = await ethers.deployContract("LidoLocator", [config]);
   });
 

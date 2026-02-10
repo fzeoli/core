@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { BaseOracle__Harness, ConsensusContract__Mock } from "typechain-types";
+import type { BaseOracle__Harness, ConsensusContract__Mock } from "typechain-types";
 
 import {
   BASE_CONSENSUS_VERSION,
@@ -26,6 +26,8 @@ describe("BaseOracle.sol:accessControl", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [admin, stranger, manager] = await ethers.getSigners();
 
     const deployed = await deployBaseOracle(admin);

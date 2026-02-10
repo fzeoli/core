@@ -1,10 +1,10 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { SecondOpinionOracle__Mock } from "typechain-types";
+import type { SecondOpinionOracle__Mock } from "typechain-types";
 
 import { ether, impersonate, log, ONE_GWEI } from "lib";
-import { getProtocolContext, ProtocolContext, report } from "lib/protocol";
+import { getProtocolContext, ProtocolContext, report } from "../../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 
@@ -30,6 +30,7 @@ describe("Integration: Second opinion", () => {
   let totalSupply: bigint;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     snapshot = await Snapshot.take();

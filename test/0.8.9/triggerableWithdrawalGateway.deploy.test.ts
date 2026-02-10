@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { StakingRouter__MockForTWG, WithdrawalVault__MockForTWG } from "typechain-types";
+import type { StakingRouter__MockForTWG, WithdrawalVault__MockForTWG } from "typechain-types";
 
 import { deployLidoLocator, updateLidoLocatorImplementation } from "../deploy/locator";
 
@@ -10,6 +10,8 @@ describe("TriggerableWithdrawalsGateway.sol: deployment", () => {
   let stakingRouter: StakingRouter__MockForTWG;
 
   before(async () => {
+    await connectEthers();
+
     const locator = await deployLidoLocator();
     const locatorAddr = await locator.getAddress();
 

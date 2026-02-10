@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { BaseOracle__Harness, ConsensusContract__Mock } from "typechain-types";
+import type { BaseOracle__Harness, ConsensusContract__Mock } from "typechain-types";
 
 import { SECONDS_PER_SLOT } from "lib";
 
@@ -28,6 +28,8 @@ describe("BaseOracle.sol:submitReport", () => {
   let consensus: ConsensusContract__Mock;
 
   before(async () => {
+    await connectEthers();
+
     [admin] = await ethers.getSigners();
 
     const deployed = await deployBaseOracle(admin, { initialEpoch: 1n });

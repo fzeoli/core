@@ -1,8 +1,8 @@
 import { expect } from "chai";
-import { Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
 
 import {
   BASE_CONSENSUS_VERSION,
@@ -36,6 +36,8 @@ describe("HashConsensus.sol:frames", function () {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [admin, member1, member2, member3] = await ethers.getSigners();
   });
 

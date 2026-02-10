@@ -1,13 +1,14 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance, time } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Lido, WithdrawalQueueERC721 } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { Lido, WithdrawalQueueERC721 } from "typechain-types";
 
 import { ether, findEventsWithInterfaces } from "lib";
-import { finalizeWQViaSubmit, getProtocolContext, ProtocolContext, report } from "lib/protocol";
+import { finalizeWQViaSubmit, getProtocolContext, ProtocolContext, report } from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -21,6 +22,7 @@ describe("Integration: Withdrawal edge cases", () => {
   let wq: WithdrawalQueueERC721;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     lido = ctx.contracts.lido;
     wq = ctx.contracts.withdrawalQueue;
@@ -28,7 +30,8 @@ describe("Integration: Withdrawal edge cases", () => {
     snapshot = await Snapshot.take();
 
     [, holder] = await ethers.getSigners();
-    await setBalance(holder.address, ether("1000000"));
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(holder.address, ether("1000000"));
 
     await finalizeWQViaSubmit(ctx);
   });
@@ -131,9 +134,10 @@ describe("Integration: Withdrawal edge cases", () => {
       const requestIds = [requestId];
 
       // Skip next report by waiting extra time
-      const timeBeforeMissedReport = await time.latest();
-      await time.increase(24 * 60 * 60); // 24 hours
-      const timeAfterMissedReport = await time.latest();
+      const helpers = await connectNetworkHelpers();
+      const timeBeforeMissedReport = await helpers.time.latest();
+      await helpers.time.increase(24 * 60 * 60); // 24 hours
+      const timeAfterMissedReport = await helpers.time.latest();
 
       // Check request not finalized after missed report
       const [status] = await wq.getWithdrawalStatus([...requestIds]);

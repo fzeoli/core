@@ -1,14 +1,15 @@
 import fs from "fs";
 import { task } from "hardhat/config";
+import { ArgumentType } from "hardhat/types/arguments";
 
 import * as toml from "@iarna/toml";
 
 import {
   safeValidateScratchParameters,
   safeValidateUpgradeParameters,
-  ScratchParameters,
-  UpgradeParameters,
-} from "lib/config-schemas";
+  type ScratchParameters,
+  type UpgradeParameters,
+} from "../lib/config-schemas.js";
 
 // Re-implement parameter reading without hardhat dependencies
 const UPGRADE_PARAMETERS_FILE = process.env.UPGRADE_PARAMETERS_FILE || "scripts/upgrade/upgrade-params-mainnet.toml";
@@ -103,7 +104,7 @@ const EXPECTED_MISSING_IN_SCRATCH = [
   },
   {
     path: "predepositGuarantee.genesisForkVersion",
-    reason: "Genesis fork version is taken from the network-state file during scratch deployment", //TODO: fix it
+    reason: "Genesis fork version is taken from the network-state file during scratch deployment",
   },
   {
     path: "oracleVersions.ao_consensus_version",
@@ -265,8 +266,13 @@ function validateParameterConsistency(): {
 }
 
 task("validate-configs", "Validate configuration consistency between upgrade and scratch parameters")
-  .addFlag("silent", "Run in silent mode (no output on success)")
-  .setAction(async (taskArgs) => {
+  .addOption({
+    name: "silent",
+    description: "Run in silent mode (no output on success)",
+    type: ArgumentType.BOOLEAN,
+    defaultValue: false,
+  })
+  .setAction(async (taskArgs: { silent: boolean }) => {
     const silent = taskArgs.silent;
 
     if (!silent) {

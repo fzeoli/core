@@ -1,11 +1,11 @@
 import { expect } from "chai";
-import { BytesLike } from "ethers";
-import { ethers } from "hardhat";
+import type { BytesLike } from "ethers";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, DepositContract, PredepositGuarantee, StakingVault } from "typechain-types";
+import type { Dashboard, DepositContract, PredepositGuarantee, StakingVault } from "typechain-types";
 
 import {
   addressToWC,
@@ -25,7 +25,7 @@ import {
   ProtocolContext,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
+} from "../../../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 

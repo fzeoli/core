@@ -1,4 +1,4 @@
-import { BytesLike } from "ethers";
+import type { BytesLike } from "ethers";
 
 import { SecretKey } from "@chainsafe/blst";
 

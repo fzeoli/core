@@ -1,9 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
+
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
 
 import { advanceChainTime, ether, impersonate, LIMITER_PRECISION_BASE } from "lib";
 import {
@@ -16,7 +17,7 @@ import {
   setupVaultWithBadDebt,
   upDefaultTierShareLimit,
   waitNextAvailableReportTime,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 import { SHARE_RATE_PRECISION } from "test/suite/constants";
@@ -70,6 +71,7 @@ describe("Integration: Sanity checker with bad debt internalization", () => {
   };
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 
@@ -78,7 +80,8 @@ describe("Integration: Sanity checker with bad debt internalization", () => {
 
     await setupLidoForVaults(ctx);
     await upDefaultTierShareLimit(ctx, ether("1000"));
-    await setBalance(await withdrawalVault.getAddress(), 0n);
+    const helpers = await connectNetworkHelpers();
+    await helpers.setBalance(await withdrawalVault.getAddress(), 0n);
   });
 
   beforeEach(async () => (snapshot = await Snapshot.take()));
@@ -137,7 +140,8 @@ describe("Integration: Sanity checker with bad debt internalization", () => {
 
         // Add large EL rewards (will be limited by smoothing)
         const largeRewards = ether("10000");
-        await setBalance(await elRewardsVault.getAddress(), largeRewards);
+        const helpers = await connectNetworkHelpers();
+        await helpers.setBalance(await elRewardsVault.getAddress(), largeRewards);
 
         const { reportTx } = await report(ctx, {
           clDiff: 0n,
@@ -202,7 +206,8 @@ describe("Integration: Sanity checker with bad debt internalization", () => {
         // Ensure whale has enough stETH
         const whaleBalance = (await lido.getPooledEthByShares(sharesToRequest)) + ether("100");
         await removeStakingLimit(ctx);
-        await setBalance(stranger.address, whaleBalance + ether("1"));
+        const helpers = await connectNetworkHelpers();
+        await helpers.setBalance(stranger.address, whaleBalance + ether("1"));
         await lido.connect(stranger).submit(ZeroAddress, { value: whaleBalance });
 
         // Request burn of large amount of shares

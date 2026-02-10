@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Confirmable2Addresses__Harness } from "typechain-types";
+import type { Confirmable2Addresses__Harness } from "typechain-types";
 
 describe("Confirmable2Addresses", () => {
   let confirmer1: HardhatEthersSigner;
@@ -12,6 +12,7 @@ describe("Confirmable2Addresses", () => {
   let confirmable: Confirmable2Addresses__Harness;
 
   before(async () => {
+    await connectEthers();
     [confirmer1, confirmer2, stranger] = await ethers.getSigners();
     confirmable = await ethers.deployContract("Confirmable2Addresses__Harness");
     await confirmable.setConfirmers(confirmer1, confirmer2);

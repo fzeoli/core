@@ -1,17 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  AlertingHarness,
-  LazyOracle__MockForVaultHub,
-  Lido,
-  LidoLocator,
-  StakingVault__MockForVaultHub,
-  VaultHub,
-} from "typechain-types";
+import type { AlertingHarness, LazyOracle__MockForVaultHub, Lido, LidoLocator, StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
 
 import { ether } from "lib";
 

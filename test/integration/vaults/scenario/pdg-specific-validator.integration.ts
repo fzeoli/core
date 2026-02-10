@@ -1,20 +1,13 @@
 import { expect } from "chai";
 import { toChecksumAddress } from "ethereumjs-util";
 import { hexlify, parseUnits } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 import { getMode } from "hardhat.helpers";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Dashboard,
-  DepositContract,
-  OssifiableProxy,
-  PredepositGuarantee,
-  SSZBLSHelpers,
-  StakingVault,
-} from "typechain-types";
+import type { Dashboard, DepositContract, OssifiableProxy, PredepositGuarantee, SSZBLSHelpers, StakingVault } from "typechain-types";
 
 import {
   ether,
@@ -26,7 +19,7 @@ import {
   toLittleEndian64,
   ValidatorStage,
 } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { getProtocolContext, ProtocolContext } from "../../../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 

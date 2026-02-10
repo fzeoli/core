@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { BaseOracle__Harness, ConsensusContract__Mock } from "typechain-types";
+import type { BaseOracle__Harness, ConsensusContract__Mock } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION, EPOCHS_PER_FRAME, GENESIS_TIME, SECONDS_PER_SLOT, SLOTS_PER_EPOCH } from "lib";
 
@@ -21,6 +21,8 @@ describe("BaseOracle.sol:consensus", () => {
   let initialRefSlot: bigint;
 
   before(async () => {
+    await connectEthers();
+
     [admin, member, notMember] = await ethers.getSigners();
 
     const deployed = await deployBaseOracle(admin, {
@@ -180,7 +182,7 @@ describe("BaseOracle.sol:consensus", () => {
     });
 
     it("Checks correct data without errors", async () => {
-      await expect(baseOracle.checkConsensusData(initialRefSlot, BASE_CONSENSUS_VERSION, HASH_1)).not.to.be.reverted;
+      await expect(baseOracle.checkConsensusData(initialRefSlot, BASE_CONSENSUS_VERSION, HASH_1)).not.to.be.revert(ethers);
     });
   });
 

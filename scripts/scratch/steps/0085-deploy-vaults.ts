@@ -3,8 +3,8 @@ import { ethers } from "hardhat";
 import { VaultHub } from "typechain-types";
 
 import { ether, loadContract, makeTx } from "lib";
-import { deployBehindOssifiableProxy, deployWithoutProxy } from "lib/deploy";
-import { readNetworkState, Sk, updateObjectInState } from "lib/state-file";
+import { deployBehindOssifiableProxy, deployWithoutProxy } from "../../../../lib/deploy.js";
+import { readNetworkState, Sk, updateObjectInState } from "../../../../lib/state-file.js";
 
 export async function main() {
   const deployer = (await ethers.provider.getSigner()).address;

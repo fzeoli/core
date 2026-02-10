@@ -1,13 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 
-import { HardhatNetworkForkingUserConfig } from "hardhat/types";
+// Hardhat 3 compatible types
+interface ForkingConfig {
+  url: string;
+  blockNumber?: number;
+  enabled?: boolean;
+}
 
 export function getMode() {
   return process.env.MODE || "scratch";
 }
 
 /* Determines the forking configuration for Hardhat */
-export function getHardhatForkingConfig() {
+export function getHardhatForkingConfig(): ForkingConfig | undefined {
   const mode = getMode();
 
   if (mode === "scratch") {
@@ -21,7 +26,7 @@ export function getHardhatForkingConfig() {
       throw new Error("RPC_URL must be set when MODE=forking");
     }
 
-    const config: HardhatNetworkForkingUserConfig = { url };
+    const config: ForkingConfig = { url };
     const block = process.env.FORKING_BLOCK_NUMBER;
 
     if (block) {

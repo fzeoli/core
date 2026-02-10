@@ -1,22 +1,13 @@
 import { expect } from "chai";
 import { hexlify } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { SecretKey } from "@chainsafe/blst";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  Dashboard,
-  LazyOracle,
-  Lido,
-  OperatorGrid,
-  PredepositGuarantee,
-  SSZBLSHelpers,
-  StakingVault,
-  VaultFactory,
-  VaultHub,
-} from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
+
+import type { Dashboard, LazyOracle, Lido, OperatorGrid, PredepositGuarantee, SSZBLSHelpers, StakingVault, VaultFactory, VaultHub } from "typechain-types";
 import { TierParamsStruct } from "typechain-types/contracts/0.8.25/vaults/OperatorGrid";
 
 import {
@@ -31,8 +22,8 @@ import {
   PDGPolicy,
   prepareLocalMerkleTree,
 } from "lib";
-import { TOTAL_BASIS_POINTS } from "lib/constants";
-import { mEqual } from "lib/promise";
+import { TOTAL_BASIS_POINTS } from "../../../../../lib/constants.js";
+import { mEqual } from "../../../../../lib/promise.js";
 import {
   createVaultProxyWithoutConnectingToVaultHub,
   ensurePredepositGuaranteeUnpaused,
@@ -43,7 +34,7 @@ import {
   reportVaultsDataWithProof,
   setupLidoForVaults,
   VAULT_CONNECTION_DEPOSIT,
-} from "lib/protocol";
+} from "../../../../../lib/protocol.js";
 
 import { resetState, Snapshot } from "test/suite";
 import { ONE_DAY } from "test/suite/constants";
@@ -193,7 +184,8 @@ resetState(
 
       await setupLidoForVaults(ctx);
       await ensurePredepositGuaranteeUnpaused(ctx);
-      await setBalance(nodeOperator.address, ether("100"));
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(nodeOperator.address, ether("100"));
 
       slot = await predepositGuarantee.PIVOT_SLOT();
       mockCLtree = await prepareLocalMerkleTree(await predepositGuarantee.GI_FIRST_VALIDATOR_CURR());
@@ -915,7 +907,8 @@ resetState(
 
       // Send a big chunk of ETH to the vault to simulate large rewards
       const vaultAddress = await stakingVault.getAddress();
-      await setBalance(vaultAddress, (await ethers.provider.getBalance(vaultAddress)) + requiredReward);
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(vaultAddress, (await ethers.provider.getBalance(vaultAddress)) + requiredReward);
 
       // Report the new totalValue with the large reward
       const newTotalValue = totalValue + requiredReward;

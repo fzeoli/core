@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { Initializable__Mock } from "typechain-types";
+import type { Initializable__Mock } from "typechain-types";
 
 import { Snapshot } from "test/suite";
 
@@ -11,6 +11,8 @@ describe("Initializable.sol", function () {
   let originalState: string;
 
   before(async function () {
+    await connectEthers();
+
     initializable = await ethers.deployContract("Initializable__Mock");
   });
 

@@ -1,9 +1,9 @@
 import { BaseContract } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Kernel, LidoLocator } from "typechain-types";
+import type { Kernel, LidoLocator } from "typechain-types";
 
 import { ether, findEvents, streccak } from "lib";
 
@@ -23,6 +23,7 @@ interface DeployLidoDaoArgs {
 }
 
 async function createAragonDao(rootAccount: HardhatEthersSigner) {
+  await connectEthers();
   const kernelBase = await ethers.deployContract("Kernel", [true], rootAccount);
   const aclBase = await ethers.deployContract("ACL", rootAccount);
   const evmScriptRegistryFactory = await ethers.deployContract("EVMScriptRegistryFactory", rootAccount);
@@ -32,9 +33,10 @@ async function createAragonDao(rootAccount: HardhatEthersSigner) {
     rootAccount,
   );
 
-  const tx = await daoFactory.newDAO(rootAccount);
-  const txReceipt = await tx.wait();
-  const daoAddress = findEvents(txReceipt!, "DeployDAO")[0].args[0];
+  // Call newDAO and get the return value directly via staticCall
+  const daoAddress = await daoFactory.newDAO.staticCall(rootAccount);
+  // Then actually execute the transaction
+  await daoFactory.newDAO(rootAccount);
 
   const dao = await ethers.getContractAt("Kernel", daoAddress, rootAccount);
   const acl = await ethers.getContractAt("ACL", await dao.acl(), rootAccount);
@@ -45,21 +47,32 @@ async function createAragonDao(rootAccount: HardhatEthersSigner) {
 }
 
 export async function addAragonApp({ dao, name, impl, rootAccount }: CreateAddAppArgs): Promise<string> {
-  const tx = await dao["newAppInstance(bytes32,address,bytes,bool)"](
-    streccak(`${name}.aragonpm.test`),
-    await impl.getAddress(),
+  await connectEthers();
+  const appId = streccak(`${name}.aragonpm.test`);
+  const implAddress = await impl.getAddress();
+
+  // Get the proxy address via staticCall first
+  const proxyAddress = await dao["newAppInstance(bytes32,address,bytes,bool)"].staticCall(
+    appId,
+    implAddress,
     "0x",
     false,
-    { from: rootAccount },
   );
 
-  const receipt = await tx.wait();
+  // Then execute the actual transaction
+  await dao["newAppInstance(bytes32,address,bytes,bool)"](
+    appId,
+    implAddress,
+    "0x",
+    false,
+  );
 
-  return findEvents(receipt!, "NewAppProxy")[0].args[0];
+  return proxyAddress;
 }
 
 // TODO: extract initialization from this function
 export async function deployLidoDao({ rootAccount, initialized, locatorConfig = {} }: DeployLidoDaoArgs) {
+  await connectEthers();
   const { dao, acl } = await createAragonDao(rootAccount);
 
   const impl = await ethers.deployContract("Lido", rootAccount);
@@ -83,6 +96,7 @@ export async function deployLidoDao({ rootAccount, initialized, locatorConfig = 
 }
 
 export async function deployLidoDaoForNor({ rootAccount, initialized, locatorConfig = {} }: DeployLidoDaoArgs) {
+  await connectEthers();
   const { dao, acl } = await createAragonDao(rootAccount);
 
   const impl = await ethers.deployContract("Lido__HarnessForDistributeReward", rootAccount);

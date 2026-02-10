@@ -1,5 +1,6 @@
-import { Addressable, Signature, Signer, TypedDataDomain } from "ethers";
-import { network } from "hardhat";
+import type { Signer, TypedDataDomain } from "ethers";
+import { Addressable, Signature } from "ethers";
+import { network } from "../hardhat-connection.js";
 
 export interface Permit {
   owner: string;

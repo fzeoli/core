@@ -1,15 +1,19 @@
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersProvider } from "@nomicfoundation/hardhat-ethers/internal/hardhat-ethers-provider";
 
 export class Snapshot {
-  private static provider: HardhatEthersProvider = ethers.provider;
+  private static get provider(): HardhatEthersProvider {
+    return ethers.provider;
+  }
 
   public static async take() {
+    await connectEthers();
     return Snapshot.provider.send("evm_snapshot", []);
   }
 
   public static async restore(snapshot: string) {
+    await connectEthers();
     const result = await Snapshot.provider.send("evm_revert", [snapshot]);
     if (!result) {
       throw new Error("`evm_revert` failed.");

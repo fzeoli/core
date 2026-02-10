@@ -1,8 +1,9 @@
-import "hardhat/types/runtime";
+// Transaction logging utilities for Hardhat 3
+// Note: In Hardhat 3, extendEnvironment is no longer supported
+// This file exports logging utilities that can be used directly
+
 import chalk from "chalk";
-import { formatUnits, Interface, TransactionReceipt, TransactionResponse } from "ethers";
-import { extendEnvironment } from "hardhat/config";
-import { HardhatNetworkConfig, HardhatRuntimeEnvironment } from "hardhat/types";
+import { formatUnits, Interface, type TransactionReceipt, type TransactionResponse } from "ethers";
 
 const LOG_LEVEL = process.env.LOG_LEVEL || "info";
 const DEFAULT_BLOCK_GAS_LIMIT = 30_000_000;
@@ -21,6 +22,11 @@ type Call = {
   contract: string;
   function: string;
 };
+
+interface ArtifactReader {
+  getAllFullyQualifiedNames(): Promise<string[]>;
+  readArtifact(name: string): Promise<{ abi: unknown[] }>;
+}
 
 function outputTransaction(
   tx: TransactionResponse,
@@ -61,7 +67,7 @@ function outputTransaction(
 }
 
 // Transaction Processing
-async function getCall(tx: TransactionResponse, hre: HardhatRuntimeEnvironment): Promise<Call> {
+async function getCall(tx: TransactionResponse, artifacts: ArtifactReader): Promise<Call> {
   if (!tx.data || tx.data === "0x" || !tx.to) return { contract: "", function: "" };
 
   const cacheKey = `${tx.to}-${tx.data.slice(0, FUNCTION_SIGNATURE_LENGTH)}`;
@@ -70,7 +76,7 @@ async function getCall(tx: TransactionResponse, hre: HardhatRuntimeEnvironment):
   }
 
   try {
-    const call = await extractCallDetails(tx, hre);
+    const call = await extractCallDetails(tx, artifacts);
     callCache.set(cacheKey, call);
     return call;
   } catch (error) {
@@ -81,11 +87,11 @@ async function getCall(tx: TransactionResponse, hre: HardhatRuntimeEnvironment):
   }
 }
 
-async function extractCallDetails(tx: TransactionResponse, hre: HardhatRuntimeEnvironment): Promise<Call> {
+async function extractCallDetails(tx: TransactionResponse, artifacts: ArtifactReader): Promise<Call> {
   try {
-    const artifacts = await hre.artifacts.getAllFullyQualifiedNames();
-    for (const name of artifacts) {
-      const iface = await getOrCreateInterface(name, hre);
+    const artifactNames = await artifacts.getAllFullyQualifiedNames();
+    for (const name of artifactNames) {
+      const iface = await getOrCreateInterface(name, artifacts);
       const result = iface.parseTransaction({ data: tx.data });
       if (result) {
         return {
@@ -101,13 +107,13 @@ async function extractCallDetails(tx: TransactionResponse, hre: HardhatRuntimeEn
   return { contract: "", function: "" };
 }
 
-async function getOrCreateInterface(artifactName: string, hre: HardhatRuntimeEnvironment) {
+async function getOrCreateInterface(artifactName: string, artifacts: ArtifactReader) {
   if (interfaceCache.has(artifactName)) {
     return interfaceCache.get(artifactName)!;
   }
 
-  const artifact = await hre.artifacts.readArtifact(artifactName);
-  const iface = new Interface(artifact.abi);
+  const artifact = await artifacts.readArtifact(artifactName);
+  const iface = new Interface(artifact.abi as string[]);
   interfaceCache.set(artifactName, iface);
   return iface;
 }
@@ -118,17 +124,22 @@ async function getTxType(tx: TransactionResponse, receipt: TransactionReceipt): 
   return TransactionType.CONTRACT_CALL;
 }
 
-async function logTransaction(tx: TransactionResponse, hre: HardhatRuntimeEnvironment) {
+/**
+ * Log transaction details. Can be called manually when needed.
+ */
+export async function logTransaction(
+  tx: TransactionResponse,
+  artifacts: ArtifactReader,
+  gasLimit: number = DEFAULT_BLOCK_GAS_LIMIT,
+) {
+  if (LOG_LEVEL !== "debug" && LOG_LEVEL !== "all") return;
+
   const receipt = await tx.wait();
   if (!receipt) throw new Error("Transaction receipt not found");
 
   try {
-    const network = await tx.provider.getNetwork();
-    const config = hre.config.networks[network.name] as HardhatNetworkConfig;
-    const gasLimit = config.blockGasLimit ?? DEFAULT_BLOCK_GAS_LIMIT;
-
     const txType = await getTxType(tx, receipt);
-    const call = await getCall(tx, hre);
+    const call = await getCall(tx, artifacts);
     const gasPrice = formatUnits(receipt.gasPrice || 0n, "gwei");
 
     outputTransaction(tx, txType, receipt, call, gasLimit, gasPrice);
@@ -140,19 +151,4 @@ async function logTransaction(tx: TransactionResponse, hre: HardhatRuntimeEnviro
   }
 }
 
-extendEnvironment((hre: HardhatRuntimeEnvironment) => {
-  if (LOG_LEVEL != "debug" && LOG_LEVEL != "all") return;
-
-  const originalSendTransaction = hre.ethers.provider.send;
-
-  hre.ethers.provider.send = async function (method: string, params: unknown[]) {
-    const result = await originalSendTransaction.apply(this, [method, params]);
-
-    if (method === "eth_sendTransaction" || method === "eth_sendRawTransaction") {
-      const tx = (await this.getTransaction(result)) as TransactionResponse;
-      await logTransaction(tx, hre);
-    }
-
-    return result;
-  };
-});
+export { DEFAULT_BLOCK_GAS_LIMIT };

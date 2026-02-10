@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { ethers } from "ethers";
 
-import { NodeOperatorsRegistry } from "typechain-types";
+import type { NodeOperatorsRegistry } from "typechain-types";
 
 import { certainAddress, ether, impersonate, log } from "lib";
-import { LoadedContract } from "lib/protocol/types";
+import type { LoadedContract } from "../types";
 
 import { ProtocolContext, StakingModuleName } from "../types";
 

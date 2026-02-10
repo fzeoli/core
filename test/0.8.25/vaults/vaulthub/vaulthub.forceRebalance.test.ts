@@ -1,13 +1,13 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Lido, StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
 
-import { BigIntMath } from "lib";
-import { ether } from "lib/units";
+import type { Lido, StakingVault__MockForVaultHub, VaultHub } from "typechain-types";
+
+import { BigIntMath, ether } from "lib";
 
 import { deployVaults } from "test/deploy";
 import { Snapshot } from "test/suite";
@@ -29,6 +29,7 @@ describe("VaultHub.sol:forceRebalance", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, user, stranger] = await ethers.getSigners();
 
     vaultsContext = await deployVaults({ deployer, admin: user });
@@ -51,7 +52,7 @@ describe("VaultHub.sol:forceRebalance", () => {
     });
 
     it("reverts if vault has no funds", async () => {
-      await setBalance(vaultAddress, 0n);
+      await (await connectNetworkHelpers()).setBalance(vaultAddress, 0n);
       await vaultsContext.reportVault({ vault, totalValue: 0n });
 
       await expect(vaultHub.forceRebalance(vaultAddress))
@@ -146,7 +147,7 @@ describe("VaultHub.sol:forceRebalance", () => {
 
         const shortfall = await lido.getPooledEthBySharesRoundUp(shortfallShares);
         const expectedRebalanceAmount = shortfall / 2n;
-        await setBalance(vaultAddress, expectedRebalanceAmount);
+        await (await connectNetworkHelpers()).setBalance(vaultAddress, expectedRebalanceAmount);
 
         const expectedSharesToBeBurned = await lido.getSharesByPooledEth(expectedRebalanceAmount);
 
@@ -226,7 +227,7 @@ describe("VaultHub.sol:forceRebalance", () => {
         const balance = expectedRebalanceAmount - expectedRebalanceAmount / 3n;
         const expectedSharesToBeBurned = await lido.getSharesByPooledEth(balance);
 
-        await setBalance(vaultAddress, balance); // cheat to make balance lower than rebalanceShortfall
+        await (await connectNetworkHelpers()).setBalance(vaultAddress, balance); // cheat to make balance lower than rebalanceShortfall
         await expect(vaultHub.forceRebalance(vaultAddress))
           .to.emit(vaultHub, "VaultRebalanced")
           .withArgs(vaultAddress, expectedSharesToBeBurned, balance);

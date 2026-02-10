@@ -14,10 +14,10 @@ import {
 } from "typechain-types";
 
 import { ether, log } from "lib";
-import { loadContract } from "lib/contract";
-import { deployBehindOssifiableProxy, deployImplementation, deployWithoutProxy, makeTx } from "lib/deploy";
-import { findEventsWithInterfaces } from "lib/event";
-import { getAddress, readNetworkState, Sk, updateObjectInState } from "lib/state-file";
+import { loadContract } from "../../../../../lib/contract.js";
+import { deployBehindOssifiableProxy, deployImplementation, deployWithoutProxy, makeTx } from "../../../../../lib/deploy.js";
+import { findEventsWithInterfaces } from "../../../../../lib/event.js";
+import { getAddress, readNetworkState, Sk, updateObjectInState } from "../../../../../lib/state-file.js";
 
 export async function main() {
   const deployer = (await ethers.provider.getSigner()).address;

@@ -1,28 +1,13 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Dashboard,
-  DepositContract__MockForBeaconChainDepositor,
-  LazyOracle__MockForNodeOperatorFee,
-  LidoLocator,
-  OperatorGrid,
-  PredepositGuarantee__HarnessForFactory,
-  StakingVault,
-  StakingVault__HarnessForTestUpgrade,
-  StETH__HarnessForVaultHub,
-  UpgradeableBeacon,
-  VaultFactory,
-  VaultHub,
-  WstETH__Harness,
-} from "typechain-types";
+import type { Dashboard, DepositContract__MockForBeaconChainDepositor, LazyOracle__MockForNodeOperatorFee, LidoLocator, OperatorGrid, PredepositGuarantee__HarnessForFactory, StakingVault, StakingVault__HarnessForTestUpgrade, StETH__HarnessForVaultHub, UpgradeableBeacon, VaultFactory, VaultHub, WstETH__Harness } from "typechain-types";
 
 import { days, ether, GENESIS_FORK_VERSION, randomAddress } from "lib";
-import { createVaultProxy } from "lib/protocol/helpers";
-import { createVaultProxyWithoutConnectingToVaultHub } from "lib/protocol/helpers/vaults";
+import { createVaultProxy, createVaultProxyWithoutConnectingToVaultHub } from "lib/protocol";
 
 import { deployLidoLocator, updateLidoLocatorImplementation } from "test/deploy";
 import { Snapshot, VAULTS_MAX_RELATIVE_SHARE_LIMIT_BP } from "test/suite";
@@ -57,6 +42,7 @@ describe("VaultFactory.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer, admin, holder, operator, stranger, vaultOwner1, vaultOwner2] = await ethers.getSigners();
 
     steth = await ethers.deployContract("StETH__HarnessForVaultHub", [holder], {

@@ -1,14 +1,16 @@
 import { bigintToHex } from "bigint-conversion";
 import { Addressable } from "ethers";
-import { ethers } from "hardhat";
+import { getEthers } from "./hardhat-connection.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { randomAddress } from "./address";
-import { getNetworkName } from "./network";
-import { ether } from "./units";
+import { randomAddress } from "./address.js";
+import { getNetworkName } from "./network.js";
+import { ether } from "./units.js";
 
 export async function impersonate(address: string | Addressable, balance?: bigint): Promise<HardhatEthersSigner> {
+  const ethers = await getEthers();
+
   if (typeof address !== "string") {
     address = await address.getAddress();
   }
@@ -25,6 +27,8 @@ export async function impersonate(address: string | Addressable, balance?: bigin
 }
 
 export async function updateBalance(address: string | Addressable, balance: bigint): Promise<void> {
+  const ethers = await getEthers();
+
   if (typeof address !== "string") {
     address = await address.getAddress();
   }

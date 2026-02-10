@@ -1,17 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  LazyOracle,
-  Lido__MockForLazyOracle,
-  LidoLocator,
-  OperatorGrid__MockForLazyOracle,
-  PredepositGuarantee__MockForLazyOracle,
-  VaultHub,
-  VaultHub__MockForLazyOracle,
-} from "typechain-types";
+import type { LazyOracle, Lido__MockForLazyOracle, LidoLocator, OperatorGrid__MockForLazyOracle, PredepositGuarantee__MockForLazyOracle, VaultHub, VaultHub__MockForLazyOracle } from "typechain-types";
 
 import {
   advanceChainTime,
@@ -22,7 +14,8 @@ import {
   impersonate,
   randomAddress,
 } from "lib";
-import { createVaultsReportTree, VaultReportItem } from "lib/protocol/helpers/vaults";
+import { createVaultsReportTree } from "lib/protocol";
+import type { VaultReportItem } from "lib/protocol";
 
 import { deployLidoLocator, updateLidoLocatorImplementation } from "test/deploy";
 import { Snapshot, ZERO_BYTES32 } from "test/suite";
@@ -71,6 +64,7 @@ describe("LazyOracle.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     [deployer] = await ethers.getSigners();
 
     locator = await deployLidoLocator();
@@ -293,7 +287,7 @@ describe("LazyOracle.sol", () => {
       const nonExistentVault = randomAddress();
 
       // The contract will revert with VaultNotConnected error for non-connected vaults
-      await expect(lazyOracle.vaultInfo(nonExistentVault)).to.be.reverted;
+      await expect(lazyOracle.vaultInfo(nonExistentVault)).to.be.revert(ethers);
     });
   });
 

@@ -1,12 +1,12 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 import { certainAddress, ether, impersonate } from "lib";
-import { LoadedContract } from "lib/contract";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
-import { randomPubkeys, randomSignatures } from "lib/protocol/helpers/staking-module";
+import { LoadedContract } from "../../../../lib/contract.js";
+import { getProtocolContext, ProtocolContext } from "../../../../lib/protocol.js";
+import { randomPubkeys, randomSignatures } from "../../../../lib/protocol/helpers/staking-module.js";
 
 import { Snapshot } from "test/suite";
 
@@ -18,6 +18,7 @@ describe("Integration: Staking module", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     snapshot = await Snapshot.take();

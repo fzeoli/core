@@ -1,12 +1,14 @@
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { LidoLocator, LidoLocator__factory, OssifiableProxy, OssifiableProxy__factory } from "typechain-types";
+import type { LidoLocator, OssifiableProxy } from "typechain-types";
+import { LidoLocator__factory, OssifiableProxy__factory } from "typechain-types";
 
 import { certainAddress } from "lib";
 
 async function deployDummyLocator(config?: Partial<LidoLocator.ConfigStruct>, deployer?: HardhatEthersSigner) {
+  await connectEthers();
   if (!deployer) {
     [deployer] = await ethers.getSigners();
   }
@@ -43,6 +45,7 @@ async function deployDummyLocator(config?: Partial<LidoLocator.ConfigStruct>, de
 }
 
 export async function deployLidoLocator(config?: Partial<LidoLocator.ConfigStruct>, deployer?: HardhatEthersSigner) {
+  await connectEthers();
   if (!deployer) {
     [deployer] = await ethers.getSigners();
   }
@@ -60,6 +63,7 @@ async function updateImplementation(
   customLocator?: string,
   proxyOwner?: HardhatEthersSigner,
 ) {
+  await connectEthers();
   if (!proxyOwner) {
     [proxyOwner] = await ethers.getSigners();
   }
@@ -93,6 +97,7 @@ export async function updateLidoLocatorImplementation(
 }
 
 async function getLocatorConfig(locatorAddress: string): Promise<LidoLocator.ConfigStruct> {
+  await connectEthers();
   const locator = await ethers.getContractAt("LidoLocator", locatorAddress);
 
   const addresses = [

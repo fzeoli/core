@@ -1,13 +1,12 @@
 import { expect } from "chai";
 import { hexlify, randomBytes } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { StakingModule__MockForStakingRouter, StakingRouter } from "typechain-types";
+import type { StakingModule__MockForStakingRouter, StakingRouter } from "typechain-types";
 
-import { certainAddress, ether, proxify } from "lib";
-import { TOTAL_BASIS_POINTS } from "lib/constants";
+import { certainAddress, ether, proxify, TOTAL_BASIS_POINTS } from "lib";
 
 import { Snapshot } from "test/suite";
 
@@ -30,6 +29,8 @@ describe("StakingRouter.sol:rewards", () => {
   };
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin] = await ethers.getSigners();
 
     const depositContract = await ethers.deployContract("DepositContract__MockForBeaconChainDepositor", deployer);

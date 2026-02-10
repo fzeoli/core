@@ -1,19 +1,13 @@
 import { expect } from "chai";
 import { keccakFromString } from "ethereumjs-util";
-import { BigNumberish, getBigInt, ZeroHash } from "ethers";
-import { ethers } from "hardhat";
+import type { BigNumberish } from "ethers";
+import { getBigInt, ZeroHash } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Accounting__MockForAccountingOracle,
-  AccountingOracle__Harness,
-  HashConsensus__Harness,
-  OracleReportSanityChecker,
-  StakingRouter__MockForAccountingOracle,
-  WithdrawalQueue__MockForAccountingOracle,
-} from "typechain-types";
+import type { Accounting__MockForAccountingOracle, AccountingOracle__Harness, HashConsensus__Harness, OracleReportSanityChecker, StakingRouter__MockForAccountingOracle, WithdrawalQueue__MockForAccountingOracle } from "typechain-types";
 
 import {
   AO_CONSENSUS_VERSION,
@@ -144,7 +138,11 @@ describe("AccountingOracle.sol:submitReport", () => {
     });
   }
 
-  before(deploy);
+  before(async () => {
+    await connectEthers();
+
+    await deploy();
+  });
 
   context("deploying", () => {
     before(takeSnapshot);

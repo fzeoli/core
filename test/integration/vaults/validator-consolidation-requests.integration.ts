@@ -1,11 +1,11 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard } from "typechain-types";
+import type { Dashboard } from "typechain-types";
 
-import { createVaultWithDashboard, getProtocolContext, ProtocolContext } from "lib/protocol";
+import { createVaultWithDashboard, getProtocolContext, ProtocolContext } from "../../../../lib/protocol.js";
 
 import { generateConsolidationRequestPayload } from "test/0.8.25/vaults/consolidation/consolidationHelper";
 import { Snapshot } from "test/suite";
@@ -22,6 +22,7 @@ describe("Integration: ValidatorConsolidationRequests", () => {
   let dashboard: Dashboard;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     originalSnapshot = await Snapshot.take();
 

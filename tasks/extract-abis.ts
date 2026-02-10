@@ -1,11 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { TASK_CLEAN, TASK_COMPILE } from "hardhat/builtin-tasks/task-names";
 import { task } from "hardhat/config";
-import { HardhatRuntimeEnvironment } from "hardhat/types";
+import type { HardhatRuntimeEnvironment } from "hardhat/types";
 
-import { log, yl } from "lib/log";
+import { log, yl } from "../lib/log.js";
 
 const ABI_OUTPUT_PATH = path.resolve(process.cwd(), "lib", "abi");
 const LIDO_ARTIFACT_PREFIX = "contracts/";
@@ -19,8 +18,8 @@ const ARAGON_ARTIFACT_PATHS = [
 const SKIP_NAMES_REGEX = /(Mock|Harness|test_helpers|Imports|deposit_contract|Pausable|.dbg.json|build-info)/;
 
 task("abis:extract", "Extract ABIs from artifacts").setAction(async (_: unknown, hre: HardhatRuntimeEnvironment) => {
-  await hre.run(TASK_CLEAN);
-  await hre.run(TASK_COMPILE);
+  await hre.run("clean");
+  await hre.run("build");
 
   const artifactNames = await hre.artifacts.getAllFullyQualifiedNames();
 

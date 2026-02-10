@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, StakingVault } from "typechain-types";
+import type { Dashboard, StakingVault } from "typechain-types";
 
 import { MAX_SANE_SETTLED_GROWTH } from "lib";
 import {
@@ -12,8 +12,8 @@ import {
   ProtocolContext,
   reportVaultDataWithProof,
   setupLidoForVaults,
-} from "lib/protocol";
-import { advanceChainTime } from "lib/time";
+} from "../../../../../lib/protocol.js";
+import { advanceChainTime } from "../../../../../lib/time.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 

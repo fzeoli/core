@@ -1,11 +1,11 @@
 import { expect } from "chai";
 import { randomBytes } from "crypto";
 import { hexlify } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { StakingRouter__Harness } from "typechain-types";
+import type { StakingRouter__Harness } from "typechain-types";
 
 import { certainAddress, proxify } from "lib";
 
@@ -28,6 +28,8 @@ context("StakingRouter.sol:status-control", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin, user] = await ethers.getSigners();
 
     // deploy staking router

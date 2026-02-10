@@ -1,20 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  LazyOracle__MockForNodeOperatorFee,
-  LidoLocator,
-  NodeOperatorFee__Harness,
-  StakingVault__MockForNodeOperatorFee,
-  StETH__MockForNodeOperatorFee,
-  UpgradeableBeacon,
-  VaultFactory__MockForNodeOperatorFee,
-  VaultHub__MockForNodeOperatorFee,
-  WstETH__Harness,
-} from "typechain-types";
+import type { LazyOracle__MockForNodeOperatorFee, LidoLocator, NodeOperatorFee__Harness, StakingVault__MockForNodeOperatorFee, StETH__MockForNodeOperatorFee, UpgradeableBeacon, VaultFactory__MockForNodeOperatorFee, VaultHub__MockForNodeOperatorFee, WstETH__Harness } from "typechain-types";
 
 import {
   ABNORMALLY_HIGH_FEE_THRESHOLD_BP,
@@ -60,6 +50,7 @@ describe("NodeOperatorFee.sol", () => {
   const initialConfirmExpiry = days(7n);
 
   before(async () => {
+    await connectEthers();
     [deployer, vaultOwner, stranger, vaultDepositor, nodeOperatorManager, nodeOperatorFeeExempter] =
       await ethers.getSigners();
 

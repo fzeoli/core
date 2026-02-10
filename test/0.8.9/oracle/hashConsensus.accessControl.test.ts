@@ -1,12 +1,14 @@
 import { expect } from "chai";
-import { MaxUint256, Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { MaxUint256 } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus, ReportProcessor__Mock } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION, DEFAULT_ADMIN_ROLE, EPOCHS_PER_FRAME, streccak } from "lib";
 
-import { deployHashConsensus, DeployHashConsensusParams } from "test/deploy";
+import { deployHashConsensus } from "test/deploy";
+import type { DeployHashConsensusParams } from "test/deploy";
 import { Snapshot } from "test/suite";
 
 describe("HashConsensus.sol:accessControl", function () {
@@ -52,6 +54,8 @@ describe("HashConsensus.sol:accessControl", function () {
 
   context("DEFAULT_ADMIN_ROLE", () => {
     before(async () => {
+      await connectEthers();
+
       await deploy({ initialEpoch: null });
     });
 

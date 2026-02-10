@@ -1,10 +1,10 @@
 import { expect } from "chai";
 import { hexlify, randomBytes, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { DepositContract__MockForBeaconChainDepositor, StakingRouter__Harness } from "typechain-types";
+import type { DepositContract__MockForBeaconChainDepositor, StakingRouter__Harness } from "typechain-types";
 
 import { certainAddress, ether, MAX_UINT256, proxify, randomString } from "lib";
 
@@ -26,6 +26,8 @@ describe("StakingRouter.sol:misc", () => {
   const withdrawalCredentials = hexlify(randomBytes(32));
 
   before(async () => {
+    await connectEthers();
+
     [deployer, proxyAdmin, stakingRouterAdmin, user] = await ethers.getSigners();
 
     depositContract = await ethers.deployContract("DepositContract__MockForBeaconChainDepositor", deployer);

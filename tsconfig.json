@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2022",
-    "module": "commonjs",
+    "module": "node16",
+    "moduleResolution": "node16",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -10,9 +11,13 @@
     "baseUrl": ".",
     "paths": {
       "lib": ["./lib"],
+      "lib/*": ["./lib/*"],
       "test": ["./test"],
+      "test/*": ["./test/*"],
       "scripts": ["./scripts"],
-      "typechain-types": ["./typechain-types"]
+      "scripts/*": ["./scripts/*"],
+      "typechain-types": ["./typechain-types"],
+      "typechain-types/*": ["./typechain-types/*"]
     }
   },
   "include": ["./test", "./typechain-types", "./lib", "./scripts", "./tasks", "./deployed-*.json"],

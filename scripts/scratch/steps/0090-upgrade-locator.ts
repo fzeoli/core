@@ -2,8 +2,8 @@ import { ethers } from "hardhat";
 
 import { LidoLocator } from "typechain-types";
 
-import { updateProxyImplementation } from "lib/deploy";
-import { getAddress, readNetworkState, Sk } from "lib/state-file";
+import { updateProxyImplementation } from "../../../../lib/deploy.js";
+import { getAddress, readNetworkState, Sk } from "../../../../lib/state-file.js";
 
 export async function main() {
   const deployer = (await ethers.provider.getSigner()).address;

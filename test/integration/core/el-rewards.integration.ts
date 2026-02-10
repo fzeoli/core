@@ -1,11 +1,11 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 import { ether } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { getProtocolContext, ProtocolContext } from "../../../../lib/protocol.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 
@@ -17,6 +17,7 @@ describe("Scenario: EL rewards distribution", () => {
   const REWARD_AMOUNT = ether("1");
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     [stranger] = await ethers.getSigners();
     snapshot = await Snapshot.take();

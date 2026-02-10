@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { Signer, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness } from "typechain-types";
+import type { HashConsensus__Harness } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION } from "lib";
 
@@ -27,6 +28,8 @@ describe("HashConsensus.sol:members", function () {
   };
 
   before(async () => {
+    await connectEthers();
+
     [admin, member1, member2, member3, member4, member5, member6, stranger] = await ethers.getSigners();
   });
 

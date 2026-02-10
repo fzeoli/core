@@ -1,22 +1,14 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, hexlify } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
+import { hexlify } from "ethers";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { SecretKey } from "@chainsafe/blst";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  Dashboard,
-  LazyOracle,
-  Lido,
-  OperatorGrid,
-  PredepositGuarantee,
-  SSZBLSHelpers,
-  StakingVault,
-  VaultFactory,
-  VaultHub,
-} from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
+
+import type { Dashboard, LazyOracle, Lido, OperatorGrid, PredepositGuarantee, SSZBLSHelpers, StakingVault, VaultFactory, VaultHub } from "typechain-types";
 import { TierParamsStruct } from "typechain-types/contracts/0.8.25/vaults/OperatorGrid";
 
 import {
@@ -30,7 +22,7 @@ import {
   PDGPolicy,
   prepareLocalMerkleTree,
 } from "lib";
-import { mEqual } from "lib/promise";
+import { mEqual } from "../../../../../lib/promise.js";
 import {
   createVaultProxyWithoutConnectingToVaultHub,
   getProtocolContext,
@@ -38,7 +30,7 @@ import {
   reportVaultDataWithProof,
   setupLidoForVaults,
   VAULT_CONNECTION_DEPOSIT,
-} from "lib/protocol";
+} from "../../../../../lib/protocol.js";
 
 import { resetState, Snapshot } from "test/suite";
 
@@ -124,7 +116,8 @@ resetState(
       agent = await ctx.getSigner("agent");
 
       await setupLidoForVaults(ctx);
-      await setBalance(nodeOperator.address, ether("100"));
+      const helpers = await connectNetworkHelpers();
+      await helpers.setBalance(nodeOperator.address, ether("100"));
 
       const pdgIsPaused = await predepositGuarantee.isPaused();
       if (!pdgIsPaused) {

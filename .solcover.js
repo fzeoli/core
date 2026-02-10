@@ -1,4 +1,4 @@
-module.exports = {
+export default {
   istanbulReporter: ["html", "text", "cobertura"],
   // NOTE: those is are all relative paths to the `contracts` directory and does not support regex
   //       https://github.com/sc-forks/solidity-coverage/issues/632#issuecomment-1736629543

@@ -1,14 +1,14 @@
 // ToDo: add integration tests for the withdrawal vault
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { WithdrawalVault } from "typechain-types";
+import type { WithdrawalVault } from "typechain-types";
 
 import { ether, readWithdrawalRequests } from "lib";
-import { impersonate } from "lib/account";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { impersonate } from "../../../lib/account.js";
+import { getProtocolContext, ProtocolContext } from "../../../lib/protocol.js";
 
 import { encodeEIP7002Payload } from "test/0.8.9/withdrawalVault/eip7002Mock";
 import { Snapshot } from "test/suite";
@@ -26,6 +26,7 @@ describe("Integration: WithdrawalVault: addWithdrawalRequests", () => {
   const AMOUNTS = [0n, 123456n];
 
   before(async () => {
+    await connectEthers();
     snapshot = await Snapshot.take();
 
     ctx = await getProtocolContext();

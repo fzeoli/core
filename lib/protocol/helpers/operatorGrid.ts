@@ -1,9 +1,9 @@
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard } from "typechain-types";
+import type { Dashboard } from "typechain-types";
 import { TierParamsStruct } from "typechain-types/contracts/0.8.25/vaults/OperatorGrid";
 
-import { ether } from "lib/units";
+import { ether } from "lib";
 
 import { ProtocolContext } from "../types";
 

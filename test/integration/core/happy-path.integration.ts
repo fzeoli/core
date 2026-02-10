@@ -1,6 +1,7 @@
 import { expect } from "chai";
-import { ContractTransactionReceipt, Result, TransactionResponse, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionReceipt, TransactionResponse } from "ethers";
+import { Result, ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
@@ -14,7 +15,7 @@ import {
   removeStakingLimit,
   report,
   setStakingLimit,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { bailOnFailure, MAX_DEPOSIT, Snapshot, ZERO_HASH } from "test/suite";
 
@@ -34,6 +35,7 @@ describe("Scenario: Protocol Happy Path", () => {
   let depositCount: bigint;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     [stEthHolder, stranger] = await ethers.getSigners();

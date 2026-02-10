@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, PredepositGuarantee, StakingVault, VaultHub } from "typechain-types";
+import type { Dashboard, PredepositGuarantee, StakingVault, VaultHub } from "typechain-types";
 
 // TS interface aligned with contracts/common/interfaces/IGateSeal.sol
 interface IGateSeal {
@@ -28,7 +28,7 @@ import {
   getProtocolContext,
   ProtocolContext,
   setupLidoForVaults,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

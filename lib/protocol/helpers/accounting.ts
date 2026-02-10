@@ -1,10 +1,13 @@
 import { expect } from "chai";
-import { ContractTransactionResponse, formatEther, Result } from "ethers";
-import { ethers } from "hardhat";
+import type { ContractTransactionResponse } from "ethers";
+import { AbiCoder, formatEther, keccak256, Result } from "ethers";
+import { getEthers } from "../../hardhat-connection.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { AccountingOracle } from "typechain-types";
+// Note: For functions that use ethers, call `const ethers = await getEthers();` at the start
+
+import type { AccountingOracle } from "typechain-types";
 import { ReportValuesStruct } from "typechain-types/contracts/0.8.9/Accounting";
 
 import {
@@ -90,6 +93,7 @@ export const report = async (
     vaultsDataTreeCid = "",
   }: OracleReportParams = {},
 ): Promise<OracleReportResults> => {
+  const ethers = await getEthers();
   const { hashConsensus, lido, elRewardsVault, withdrawalVault, burner, accountingOracle } = ctx.contracts;
 
   if (waitNextReportTime) {
@@ -787,8 +791,8 @@ export const calcReportDataHash = (items: ReturnType<typeof getReportDataItems>)
     "uint256", // extraDataItemsCount
   ];
 
-  const data = ethers.AbiCoder.defaultAbiCoder().encode([`(${types.join(",")})`], [items]);
-  return ethers.keccak256(data);
+  const data = AbiCoder.defaultAbiCoder().encode([`(${types.join(",")})`], [items]);
+  return keccak256(data);
 };
 
 /**

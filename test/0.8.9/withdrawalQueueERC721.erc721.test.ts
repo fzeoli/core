@@ -1,4 +1,4 @@
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
 import { ether } from "lib";
 

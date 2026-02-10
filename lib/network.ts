@@ -1,6 +1,7 @@
-import { ethers } from "hardhat";
+import { getEthers } from "./hardhat-connection.js";
 
 export async function getNetworkName(): Promise<string> {
+  const ethers = await getEthers();
   let clientVersion = await ethers.provider.send("web3_clientVersion");
 
   if (typeof clientVersion !== "string") {

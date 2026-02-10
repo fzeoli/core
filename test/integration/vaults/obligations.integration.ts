@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { Dashboard, LazyOracle, Lido, StakingVault, VaultHub } from "typechain-types";
+import type { Dashboard, LazyOracle, Lido, StakingVault, VaultHub } from "typechain-types";
 
 import { days, ether, updateBalance } from "lib";
 import {
@@ -14,7 +14,7 @@ import {
   reportVaultDataWithProof,
   setupLidoForVaults,
   upDefaultTierShareLimit,
-} from "lib/protocol";
+} from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 

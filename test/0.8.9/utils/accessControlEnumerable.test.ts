@@ -1,10 +1,10 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { PANIC_CODES } from "@nomicfoundation/hardhat-chai-matchers/panic";
+import { PANIC_CODES } from "@nomicfoundation/hardhat-ethers-chai-matchers/panic";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import { AccessControlEnumerable__Harness } from "typechain-types";
+import type { AccessControlEnumerable__Harness } from "typechain-types";
 
 import {
   ERC165_INTERFACE_ID,
@@ -27,6 +27,8 @@ describe("AccessControlEnumerable.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [owner, stranger] = await ethers.getSigners();
 
     contract = await ethers.deployContract("AccessControlEnumerable__Harness");

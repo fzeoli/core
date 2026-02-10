@@ -1,8 +1,8 @@
 import { expect } from "chai";
-import { Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus } from "typechain-types";
+import type { HashConsensus } from "typechain-types";
 
 import {
   BASE_CONSENSUS_VERSION,
@@ -13,7 +13,7 @@ import {
   SLOTS_PER_EPOCH,
 } from "lib";
 
-import { DeployHashConsensusParams } from "test/deploy";
+import type { DeployHashConsensusParams } from "test/deploy";
 
 async function deployOriginalHashConsensus(
   admin: string,
@@ -51,6 +51,8 @@ describe("HashConsensus.sol:getTime", function () {
   let consensus: HashConsensus;
 
   before(async () => {
+    await connectEthers();
+
     [admin] = await ethers.getSigners();
     const deployed = await deployOriginalHashConsensus(await admin.getAddress());
     consensus = deployed.consensus;

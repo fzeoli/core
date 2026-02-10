@@ -1,13 +1,14 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { mine } from "@nomicfoundation/hardhat-network-helpers";
 
-import { Lido } from "typechain-types";
+import { connectNetworkHelpers } from "../../hardhat-compat.js";
+
+import type { Lido } from "typechain-types";
 
 import { ether } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
+import { getProtocolContext, ProtocolContext } from "../../../../lib/protocol.js";
 
 import { Snapshot } from "test/suite";
 
@@ -20,6 +21,7 @@ describe("Staking limits", () => {
   let agent: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
     snapshot = await Snapshot.take();
 
@@ -174,7 +176,8 @@ describe("Staking limits", () => {
       const stakingLimitAfterSubmit = await lido.getCurrentStakeLimit();
       expect(stakingLimitAfterSubmit).to.equal(stakingLimitBefore - limitPerBlock);
 
-      await mine(1);
+      const helpers = await connectNetworkHelpers();
+      await helpers.mine(1);
 
       // Check limit restored to max
       const stakingLimitAfterBlock = await lido.getCurrentStakeLimit();

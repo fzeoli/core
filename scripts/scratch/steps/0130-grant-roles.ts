@@ -8,10 +8,10 @@ import {
   WithdrawalQueueERC721,
 } from "typechain-types";
 
-import { loadContract } from "lib/contract";
-import { makeTx } from "lib/deploy";
-import { log } from "lib/log";
-import { readNetworkState, Sk } from "lib/state-file";
+import { loadContract } from "../../../../lib/contract.js";
+import { makeTx } from "../../../../lib/deploy.js";
+import { log } from "../../../../lib/log.js";
+import { readNetworkState, Sk } from "../../../../lib/state-file.js";
 
 export async function main() {
   const deployer = (await ethers.provider.getSigner()).address;

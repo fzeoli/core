@@ -1,4 +1,5 @@
-import { BigNumberish, parseEther as ether, parseUnits } from "ethers";
+import type { BigNumberish } from "ethers";
+import { parseEther as ether, parseUnits } from "ethers";
 
 export const ONE_ETHER = ether("1.0");
 

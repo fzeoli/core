@@ -1,15 +1,10 @@
 import { expect } from "chai";
 import { ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers, connectNetworkHelpers } from "../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { getStorageAt } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  WithdrawalsManagerProxy,
-  WithdrawalsManagerStub,
-  WithdrawalsVault__MockForWithdrawalManagerProxy,
-} from "typechain-types";
+import type { WithdrawalsManagerProxy, WithdrawalsManagerStub, WithdrawalsVault__MockForWithdrawalManagerProxy } from "typechain-types";
 
 import { certainAddress, streccak } from "lib";
 
@@ -27,6 +22,8 @@ describe("WithdrawalsManagerProxy.sol", () => {
   let originalState: string;
 
   before(async () => {
+    await connectEthers();
+
     [deployer, voting, stranger] = await ethers.getSigners();
 
     stub = await ethers.deployContract("WithdrawalsManagerStub", deployer);
@@ -69,7 +66,7 @@ describe("WithdrawalsManagerProxy.sol", () => {
       const storageSlot = streccak("someNumberSlot");
       const someNumber = 1n;
 
-      expect(await getStorageAt(proxyAddr, storageSlot)).to.equal(0n);
+      expect(await (await connectNetworkHelpers()).getStorageAt(proxyAddr, storageSlot)).to.equal(0n);
 
       // bytecode to execute in proxy context
       const bytecode = newImpl.interface.encodeFunctionData("mock__changeNumber", [someNumber]);
@@ -77,7 +74,7 @@ describe("WithdrawalsManagerProxy.sol", () => {
       await expect(proxy.proxy_upgradeTo(newImpl, bytecode)).to.emit(proxy, "Upgraded").withArgs(newImpl);
       expect(await proxy.implementation()).to.equal(newImpl);
 
-      expect(await getStorageAt(proxyAddr, storageSlot)).to.equal(someNumber);
+      expect(await (await connectNetworkHelpers()).getStorageAt(proxyAddr, storageSlot)).to.equal(someNumber);
     });
   });
 

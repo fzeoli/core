@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { BigNumberish, BytesLike, randomBytes, ZeroHash, zeroPadValue } from "ethers";
-import { ethers } from "hardhat";
+import type { BigNumberish, BytesLike } from "ethers";
+import { randomBytes, ZeroHash, zeroPadValue } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { GIndex__Harness, GIndexLibrary__Harness } from "typechain-types";
+import type { GIndex__Harness, GIndexLibrary__Harness } from "typechain-types";
 
 import { Snapshot } from "test/suite";
 
@@ -65,6 +66,8 @@ describe("GIndex", () => {
   let MAX: string;
 
   before(async () => {
+    await connectEthers();
+
     // Deploy the test contracts
     gIndexTest = await ethers.deployContract("GIndex__Harness");
     library = await ethers.deployContract("GIndexLibrary__Harness");

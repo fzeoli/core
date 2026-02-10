@@ -1,16 +1,11 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../../hardhat-compat.js";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { setBalance } from "@nomicfoundation/hardhat-network-helpers";
 
-import {
-  Dashboard__Mock,
-  EIP7251MaxEffectiveBalanceRequest__Mock,
-  LidoLocator,
-  ValidatorConsolidationRequests,
-  VaultHub__MockForDashboard,
-} from "typechain-types";
+import { connectNetworkHelpers } from "../../../hardhat-compat.js";
+
+import type { Dashboard__Mock, EIP7251MaxEffectiveBalanceRequest__Mock, LidoLocator, ValidatorConsolidationRequests, VaultHub__MockForDashboard } from "typechain-types";
 
 import { deployEIP7251MaxEffectiveBalanceRequestContract, DISCONNECT_NOT_INITIATED, EIP7251_ADDRESS, ether } from "lib";
 
@@ -34,10 +29,11 @@ describe("ValidatorConsolidationRequests.sol", () => {
   let stakingVault: HardhatEthersSigner;
 
   before(async () => {
+    await connectEthers();
     [actor, stakingVault] = await ethers.getSigners();
 
     // Set a high balance for the actor account
-    await setBalance(actor.address, ether("1000000"));
+    await (await connectNetworkHelpers()).setBalance(actor.address, ether("1000000"));
 
     dashboard = await ethers.deployContract("Dashboard__Mock");
     dashboardAddress = await dashboard.getAddress();

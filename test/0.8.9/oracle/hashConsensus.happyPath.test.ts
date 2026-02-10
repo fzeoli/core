@@ -1,8 +1,8 @@
 import { expect } from "chai";
-import { Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION, EPOCHS_PER_FRAME, SECONDS_PER_SLOT, SLOTS_PER_EPOCH } from "lib";
 
@@ -31,6 +31,8 @@ describe("HashConsensus.sol:happyPath", function () {
   let reportProcessor: ReportProcessor__Mock;
 
   before(async () => {
+    await connectEthers();
+
     [admin, member1, member2, member3] = await ethers.getSigners();
     const deployed = await deployHashConsensus(await admin.getAddress(), { initialEpoch: INITIAL_EPOCH });
     consensus = deployed.consensus;

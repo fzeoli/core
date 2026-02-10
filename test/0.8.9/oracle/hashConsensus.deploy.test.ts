@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { Signer, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ZeroAddress } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus, ReportProcessor__Mock } from "typechain-types";
+import type { HashConsensus, ReportProcessor__Mock } from "typechain-types";
 
 import {
   BASE_CONSENSUS_VERSION,
@@ -21,6 +22,8 @@ describe("HashConsensus.sol:deploy", function () {
   let mockReportProcessor: ReportProcessor__Mock;
 
   before(async () => {
+    await connectEthers();
+
     [admin] = await ethers.getSigners();
     mockReportProcessor = await ethers.deployContract("ReportProcessor__Mock", [BASE_CONSENSUS_VERSION], admin);
   });

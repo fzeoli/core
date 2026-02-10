@@ -1,19 +1,12 @@
 import { expect } from "chai";
 import { MaxUint256, ZeroAddress } from "ethers";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 import { before, beforeEach } from "mocha";
 
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Burner,
-  Burner__MockForMigration,
-  ERC20__Harness,
-  ERC721__Harness,
-  LidoLocator,
-  OssifiableProxy__factory,
-  StETH__Harness,
-} from "typechain-types";
+import type { Burner, Burner__MockForMigration, ERC20__Harness, ERC721__Harness, LidoLocator, StETH__Harness } from "typechain-types";
+import { OssifiableProxy__factory } from "typechain-types";
 
 import { batch, certainAddress, ether, impersonate } from "lib";
 
@@ -59,6 +52,8 @@ describe("Burner.sol", () => {
   }
 
   before(async () => {
+    await connectEthers();
+
     [deployer, admin, holder, stranger] = await ethers.getSigners();
 
     locator = await deployLidoLocator({ treasury, accounting }, deployer);

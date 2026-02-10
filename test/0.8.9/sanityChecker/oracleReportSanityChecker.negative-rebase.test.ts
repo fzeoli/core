@@ -1,17 +1,12 @@
 import { expect } from "chai";
 import { parseUnits, ZeroAddress } from "ethers";
-import { artifacts, ethers } from "hardhat";
+import { artifacts } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { anyValue } from "@nomicfoundation/hardhat-chai-matchers/withArgs";
+import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-import {
-  Accounting__MockForSanityChecker,
-  AccountingOracle__MockForSanityChecker,
-  LidoLocator__MockForSanityChecker,
-  OracleReportSanityChecker,
-  StakingRouter__MockForSanityChecker,
-} from "typechain-types";
+import type { Accounting__MockForSanityChecker, AccountingOracle__MockForSanityChecker, LidoLocator__MockForSanityChecker, OracleReportSanityChecker, StakingRouter__MockForSanityChecker } from "typechain-types";
 
 import { ether, getCurrentBlockTimestamp, impersonate } from "lib";
 
@@ -58,6 +53,8 @@ describe("OracleReportSanityChecker.sol:negative-rebase", () => {
   };
 
   before(async () => {
+    await connectEthers();
+
     [deployer] = await ethers.getSigners();
 
     const sanityCheckerAddress = deployer.address;

@@ -1,7 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../hardhat-compat.js";
 
-import { AccountingOracle, HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
+import type { AccountingOracle, HashConsensus__Harness, ReportProcessor__Mock } from "typechain-types";
 
 import {
   AO_CONSENSUS_VERSION,
@@ -22,6 +22,7 @@ export const ORACLE_LAST_COMPLETED_EPOCH = 2n * EPOCHS_PER_FRAME;
 export const ORACLE_LAST_REPORT_SLOT = ORACLE_LAST_COMPLETED_EPOCH * SLOTS_PER_EPOCH;
 
 async function deployMockAccountingAndStakingRouter() {
+  await connectEthers();
   const stakingRouter = await ethers.deployContract("StakingRouter__MockForAccountingOracle");
   const withdrawalQueue = await ethers.deployContract("WithdrawalQueue__MockForAccountingOracle");
   const accounting = await ethers.deployContract("Accounting__MockForAccountingOracle");
@@ -29,6 +30,7 @@ async function deployMockAccountingAndStakingRouter() {
 }
 
 async function deployMockLazyOracle() {
+  await connectEthers();
   return ethers.deployContract("LazyOracle__MockForAccountingOracle");
 }
 
@@ -44,6 +46,7 @@ export async function deployAccountingOracleSetup(
     lidoLocatorAddr = null as string | null,
   } = {},
 ) {
+  await connectEthers();
   const locator = await deployLidoLocator();
   const locatorAddr = await locator.getAddress();
   const { accounting, stakingRouter, withdrawalQueue } = await getLidoAndStakingRouter();
@@ -141,6 +144,7 @@ async function deployOracleReportSanityCheckerForAccounting(
   accounting: string,
   admin: string,
 ) {
+  await connectEthers();
   const exitedValidatorsPerDayLimit = 55;
   const appearedValidatorsPerDayLimit = 100;
   return await ethers.getContractFactory("OracleReportSanityChecker").then((f) =>

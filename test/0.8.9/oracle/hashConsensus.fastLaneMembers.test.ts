@@ -1,12 +1,13 @@
 import { expect } from "chai";
-import { Signer } from "ethers";
-import { ethers } from "hardhat";
+import type { Signer } from "ethers";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
-import { HashConsensus__Harness } from "typechain-types";
+import type { HashConsensus__Harness } from "typechain-types";
 
 import { BASE_CONSENSUS_VERSION, MAX_UINT256 } from "lib";
 
-import { deployHashConsensus, DeployHashConsensusParams, HASH_1 } from "test/deploy";
+import { deployHashConsensus, HASH_1 } from "test/deploy";
+import type { DeployHashConsensusParams } from "test/deploy";
 
 const prepareFrameData = async ({
   fastLaneMembers,
@@ -43,7 +44,11 @@ describe("HashConsensus.sol:fastlaneMembers", () => {
     expect(await consensus.getTimeInSlots()).to.equal((await consensus.getCurrentFrame()).refSlot + 1n);
   };
 
-  before(() => deploy());
+  before(async () => {
+    await connectEthers();
+
+    await deploy();
+  });
 
   context("State after initialization", () => {
     it("nobody is in the fast lane set", async () => {

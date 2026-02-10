@@ -1,9 +1,9 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, connectEthers } from "../../hardhat-compat.js";
 
 import { certainAddress, ether, findEventsWithInterfaces, impersonate } from "lib";
-import { getProtocolContext, ProtocolContext } from "lib/protocol";
-import { randomPubkeys, randomSignatures } from "lib/protocol/helpers/staking-module";
+import { getProtocolContext, ProtocolContext } from "../../../../lib/protocol.js";
+import { randomPubkeys, randomSignatures } from "../../../../lib/protocol/helpers/staking-module.js";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 
@@ -73,6 +73,7 @@ describe("Scenario: Node operators happy path", () => {
   let snapshot: string;
 
   before(async () => {
+    await connectEthers();
     ctx = await getProtocolContext();
 
     snapshot = await Snapshot.take();
